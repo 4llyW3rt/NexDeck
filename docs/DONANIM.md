@@ -36,6 +36,25 @@ Pinler `hardware/NewArduino/NexDeckArduino.ino` dosyasının başında tanımlı
 2. **Ekran:** `hardware/Nextion/dsplay.tft` dosyasını microSD karta kopyala, kartı ekrana takıp ekranı çalıştır (ya da Nextion Editor ile USB-TTL üzerinden yükle).
 3. **NexStudio:** [Releases](https://github.com/4llyW3rt/NexDeck/releases) sayfasından kur. Cihazı takınca Sistem Günlüğü'nde `NexDeck tanındı · firmware 2.0 · özellikler: HID, PING` görünür.
 
+## Kasa, devre ve maliyet dosyaları
+
+- **3D baskı kasa:** [`hardware/case/`](../hardware/case/) — ön kapak (`nexdeck_faceplate`, 144 × 125 × 1,8 mm; 3.5" ekran, 5 MX tuş, enkoder kesimli)
+  ve gövde/stand (`nexdeck_body`, 150 × 131 × 132 mm); STL ve dilimleyici için 3MF.
+- **Devre şeması:** [`hardware/schematic/Sematik.fzz`](../hardware/schematic/Sematik.fzz) (Fritzing; ekran parçası `DWN-HMI-3_5in-tft-display.fzpz`).
+- **Maliyet:** [`docs/maliyet.md`](maliyet.md) — parça parça döküm.
+- **Ekran dosyası (`hardware/Nextion/dsplay.tft`):** yeni PCB'li donanımla birlikte güncellenecek.
+
+![Stüdyo fotoğrafı](img/studio_side_front.png)
+
+### Gelişim
+
+| Ekran testi | Karton prototip | CAD tasarım | Son hali |
+|---|---|---|---|
+| ![](img/proto_01_ekran_test.jpg) | ![](img/proto_02_karton_kasa.jpg) | ![](img/proto_03_cad_tasarim.png) | ![](img/studio_side_front.png) |
+
+Sistem akışı: ![Sistem akış diyagramı](img/sistem_akis_diyagrami.png)
+Tanıtım videosu: [`docs/media/nexdeck_promo_36s.mp4`](media/nexdeck_promo_36s.mp4) · Gelecek V2 PCB (konsept): [`img/v2_pcb_konsept.png`](img/v2_pcb_konsept.png)
+
 ## Sorun giderme
 
 - **Cihaz bulunamadı:** Kablo veri kablosu mu (sadece şarj kablosu olmasın)? Aygıt Yöneticisi'nde "Bağlantı noktaları"nda görünüyor mu?
