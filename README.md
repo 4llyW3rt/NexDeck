@@ -22,6 +22,7 @@
 
 | Sürüm | Tarih | Özet |
 |---|---|---|
+| [2.8.3](../../releases/tag/nexstudio-v2.8.3) | 30.11.2026 | Discord sustur/sağırlaş arka planda ve oyunda da çalışır |
 | [2.8.2](../../releases/tag/nexstudio-v2.8.2) | 30.11.2026 | Ebeveyn kontrolü düzeltmeleri, tekerlek kaldırma, web modunda ekstra sayfalar |
 | [2.8.1](../../releases/tag/nexstudio-v2.8.1) | 27.11.2026 | Telegram ile ev dışından ek süre onayı, günlük rapor |
 | [2.8](../../releases/tag/nexstudio-v2.8.0) | 27.11.2026 | Ebeveyn kontrolü: şifre, günlük süre ve saat sınırı, tam ekran kilit, ek süre |

@@ -172,6 +172,9 @@ NEXSTUDIO_ZERO_WIDTH_WATERMARK = "​‌​‌‍​​‌‌‍‌​‌​‍�
 # =========================================================
 NEXSTUDIO_CHANGELOG = {
     "tr": [
+        ("2.8.3", "30.11.2026", [
+            "Discord: 'Sustur' ve 'Sağırlaş' artık Discord arka plandayken ve oyundayken de çalışır. Bir kez Discord > Tuş Atamaları'na ekle (eklentideki 'Discord kurulumu' görevi adım adım gösterir).",
+        ]),
         ("2.8.2", "30.11.2026", [
             "Ebeveyn kontrolü: varsayılan olarak saat sınırı yok (eskiden ayarlanmadan 07:00–22:00 geçerliydi ve gece kendiliğinden kilitliyordu); açarken geçerli kurallar özetlenir.",
             "Kilit ekranında 'Ebeveynden ek süre iste' saat dışındayken de çıkar; ebeveyn şifreyle ya da Telegram'dan 'X dk aç' verebilir. Telegram kurulu değilse ekranda yazar.",
@@ -314,6 +317,9 @@ NEXSTUDIO_CHANGELOG = {
         ]),
     ],
     "en": [
+        ("2.8.3", "2026-11-30", [
+            "Discord: 'Mute' and 'Deafen' now work while Discord is in the background or you're in a game. Add them once in Discord > Keybinds (the plugin's 'Discord setup' task shows how).",
+        ]),
         ("2.8.2", "2026-11-30", [
             "Parental control: no time-of-day limit by default (before, 07:00–22:00 applied without being set and locked the PC at night); the active rules are summarized when turning it on.",
             "The lock screen's 'Ask parent for extra time' also appears outside allowed hours; the parent can open it for X minutes with the password or via Telegram. If Telegram isn't set up, the screen says so.",
@@ -450,7 +456,7 @@ import traceback
 import shutil
 from PyQt5.QtCore import QObject
 
-APP_VERSION = "2.8.2"
+APP_VERSION = "2.8.3"
 ERROR_LOG_FILE = os.path.join(LOGS_DIR, "error.log")
 CONFIG_BACKUP_FILE = CONFIG_FILE + ".bak"
 WEB_HISTORY_LIMIT = 100

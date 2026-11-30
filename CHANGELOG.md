@@ -5,6 +5,15 @@ Uygulama içindeki "Güncelleme Rehberi" kartı da aynı bilgiyi kısaca göster
 
 ---
 
+## 2.8.3 — 30.11.2026 (Discord kısayolları)
+
+- Discord eklentisi Ctrl+Shift+M / Ctrl+Shift+D gönderiyordu; bunlar Discord'un pencere içi kısayolları olduğundan yalnızca Discord
+  öndeyken çalışıyordu. Discord'un resmi RPC API'si yalnızca onaylı uygulamalara açık. Artık Discord'un global "Tuş Atamaları"na
+  bir kez tanımlanan Ctrl+Shift+F13 (sustur) ve Ctrl+Shift+F14 (sağırlaş) gönderilir; kurulumda kısayol NexDeck tuşuna basılarak kaydedilir.
+- Yeni görev: "Discord kurulumu (bir kez)" adımları gösterir.
+
+---
+
 ## 2.8.2 — 30.11.2026 (Kullanıcı geri bildirimi düzeltmeleri)
 
 - **Ebeveyn kontrolü:** varsayılan kullanım saatleri `00:00–00:00` (sınır yok). 2.8.0/2.8.1 ayarlanmadan `07:00–22:00` yazıyordu ve
