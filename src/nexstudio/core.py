@@ -172,6 +172,10 @@ NEXSTUDIO_ZERO_WIDTH_WATERMARK = "​‌​‌‍​​‌‌‍‌​‌​‍�
 # =========================================================
 NEXSTUDIO_CHANGELOG = {
     "tr": [
+        ("2.8.4", "30.11.2026", [
+            "İlk kullanım rehberi: tuş seç, görev ata, dene, kaldır, sayfa değiştir ve tekerlek ekle adımları; her adımı yapınca uygulama kendisi algılar, 'Aferin!' ve konfetiyle kutlar.",
+            "Rehber cihazlı ilk kurulumdan sonra kendiliğinden açılır; atlanabilir, kaldığı yerden devam eder, Ayarlar > Genel'den yeniden başlatılır.",
+        ]),
         ("2.8.3", "30.11.2026", [
             "Discord: 'Sustur' ve 'Sağırlaş' artık Discord arka plandayken ve oyundayken de çalışır. Bir kez Discord > Tuş Atamaları'na ekle (eklentideki 'Discord kurulumu' görevi adım adım gösterir).",
         ]),
@@ -317,6 +321,10 @@ NEXSTUDIO_CHANGELOG = {
         ]),
     ],
     "en": [
+        ("2.8.4", "2026-11-30", [
+            "Getting-started guide: pick a key, assign an action, try it, remove it, switch pages and add a wheel; the app detects each step and celebrates with 'Well done!' and confetti.",
+            "The guide opens after the first device setup; it can be skipped, resumes where you left off and can be restarted in Settings > General.",
+        ]),
         ("2.8.3", "2026-11-30", [
             "Discord: 'Mute' and 'Deafen' now work while Discord is in the background or you're in a game. Add them once in Discord > Keybinds (the plugin's 'Discord setup' task shows how).",
         ]),
@@ -456,7 +464,7 @@ import traceback
 import shutil
 from PyQt5.QtCore import QObject
 
-APP_VERSION = "2.8.3"
+APP_VERSION = "2.8.4"
 ERROR_LOG_FILE = os.path.join(LOGS_DIR, "error.log")
 CONFIG_BACKUP_FILE = CONFIG_FILE + ".bak"
 WEB_HISTORY_LIMIT = 100

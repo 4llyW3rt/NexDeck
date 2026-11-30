@@ -385,6 +385,17 @@ body.hide-rail .rail { z-index: 36; }
 .pc-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 #parental-panel input.inp { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(127,127,127,.08); color: inherit; font-size: 14px; color-scheme: dark light; }
 .pc-form input { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(127,127,127,.08); font-size: 15px; color: inherit; }
+/* 2.8.4: ilk kullanım rehberi */
+.tour-spot { position: fixed; z-index: 75; border-radius: 14px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(0,0,0,.55), 0 0 0 3px var(--accent), 0 0 24px 6px color-mix(in srgb, var(--accent) 60%, transparent); transition: all .35s ease; animation: tourPulse 1.6s ease-in-out infinite; }
+@keyframes tourPulse { 50% { box-shadow: 0 0 0 9999px rgba(0,0,0,.55), 0 0 0 5px var(--accent), 0 0 34px 10px color-mix(in srgb, var(--accent) 70%, transparent); } }
+.tour-tip { position: fixed; z-index: 76; width: min(340px, calc(100vw - 24px)); padding: 16px; border-radius: 14px; background: rgba(var(--panel-rgb), .98); border: 1px solid var(--line); box-shadow: 0 16px 40px rgba(0,0,0,.45); animation: pop .2s ease-out; }
+.tour-tip h4 { margin: 0 0 6px; font-size: 16px; } .tour-tip p { margin: 0 0 12px; color: var(--muted); line-height: 1.5; font-size: 13.5px; }
+.tour-tip .dots { display: flex; gap: 5px; margin-bottom: 10px; } .tour-tip .dots i { width: 22px; height: 5px; border-radius: 3px; background: var(--line); } .tour-tip .dots i.on { background: var(--accent); }
+.tour-tip .row { justify-content: space-between; }
+.tour-cheer { position: fixed; left: 50%; top: 38%; z-index: 95; transform: translate(-50%, -50%); font-family: var(--font-hw); font-size: 44px; font-weight: 700; color: #fff; text-shadow: 0 6px 30px rgba(0,0,0,.6); pointer-events: none; animation: cheer 1.4s ease forwards; }
+@keyframes cheer { 0% { opacity: 0; transform: translate(-50%, -40%) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -70%) scale(1); } }
+.confetti { position: fixed; z-index: 94; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; animation: fall linear forwards; }
+@keyframes fall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: .9; } }
 </style>
 </head>
 <body>
@@ -932,7 +943,7 @@ function markSelected() {
 }
 function select(sig) {
   if (ui.selected !== sig) ui.pressTab = "short";
-  ui.selected = sig; markSelected(); renderInspector(); $("#stage-hint").style.visibility = "hidden";
+  ui.selected = sig; markSelected(); renderInspector(); $("#stage-hint").style.visibility = "hidden"; Tour.event("select");
   if (sig === "ENC:BTN" && !ui.audio) loadAudio();
   if (window.innerWidth <= 1180) $("#inspector").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
@@ -990,8 +1001,8 @@ function renderInspector() {
   box.querySelectorAll("[data-emoji]").forEach(b => b.onclick = () => act("icon", { sig, emoji: b.dataset.emoji }, "İkon değişti"));
   if (q("#icon-upload")) q("#icon-upload").onclick = () => { $("#file-icon").dataset.sig = sig; $("#file-icon").click(); };
   if (q("#icon-remove")) q("#icon-remove").onclick = () => act("icon", { sig }, "Resim kaldırıldı");
-  if (q("#test-btn")) q("#test-btn").onclick = () => api("test", { sig }).then(() => toast(`Çalıştırıldı: ${cfg.name}`)).catch(e => toast(e.message, true));
-  if (q("#clear-btn")) q("#clear-btn").onclick = () => act("clear", { sig }, "Görev kaldırıldı");
+  if (q("#test-btn")) q("#test-btn").onclick = () => api("test", { sig }).then(() => { toast(`Çalıştırıldı: ${cfg.name}`); Tour.event("test"); }).catch(e => toast(e.message, true));
+  if (q("#clear-btn")) q("#clear-btn").onclick = () => act("clear", { sig }, "Görev kaldırıldı").then(() => Tour.event("clear"));
   if (q("#enc-turn")) q("#enc-turn").onchange = e => act("encoder", { turn: e.target.value }, "Tekerlek ayarı kaydedildi");
   const save = () => cfg && assign(sig, { cat, act: cfg.name }, {
     arg: q("#arg-input")?.value ?? cfg.arg, browser: q("#browser")?.value ?? cfg.browser,
@@ -1109,6 +1120,7 @@ function renderSettings() {
       ${S.profiles.map(p => `<div class="set-row"><div><span ${p === "Varsayılan" ? "" : "data-no-i18n"}>${esc(p)}</span>${p === S.active_profile ? ' <span class="small">· aktif</span>' : ""}</div><div class="row"><button class="btn ghost" data-pren="${esc(p)}">Adlandır</button><button class="btn ghost" data-pcopy="${esc(p)}">Kopyala</button>${S.profiles.length > 1 ? `<button class="btn ghost danger" data-pdel="${esc(p)}">Sil</button>` : ""}</div></div>`).join("")}
     </div>
     <div class="set-group"><h3>Genel</h3>
+      ${REMOTE ? "" : `<div class="set-row"><div>İlk kullanım rehberi<div class="desc">Tuş atama, deneme, sayfalar ve tekerlekleri adım adım gösterir.</div></div><button class="btn" id="tour-restart">Rehberi başlat</button></div>`}
       <div class="set-row"><div>Ebeveyn kontrolü<div class="desc">Kenar çubuğuna "Ebeveyn" bölümünü ekler: kişisel şifre, günlük süre ve saat sınırı, süre bitince kilit.</div></div>${sw("parental_ui", st.parental_ui)}</div>
       <div class="set-row"><div>NexStudio ${esc(S.version)}<div class="desc" id="upd-desc">${updateText()}</div></div>
         <div class="row" id="upd-actions">${updateButtons()}</div></div>
@@ -1164,6 +1176,7 @@ function renderSettings() {
   q("#open-logs").onclick = () => act("ui", { op: "open_logs" });
   q("#go-classic").onclick = () => act("ui", { op: "classic" }, "Klasik görünüm açılıyor…");
   q("#open-langs").onclick = () => act("ui", { op: "open_languages" });
+  if (q("#tour-restart")) q("#tour-restart").onclick = () => { document.querySelector('.rail [data-page="device"]').click(); Tour.start(true); };
   wireUpdateButtons(box);
   if (q("#remove-legacy")) q("#remove-legacy").onclick = async () => { const r = await api("update", { op: "remove_legacy" }).catch(e => toast(e.message, true)); if (r) toast(r.started ? "Kaldırma başladı; Windows'un izin penceresini onayla" : "Kaldırma başlatılamadı (izin verilmedi)"); };
   q("#lang-select").onchange = async e => { await act("settings", { key: "language", value: e.target.value }); await loadLanguage(e.target.value); renderAll(); };
@@ -1361,6 +1374,101 @@ async function renderParental() {
   wireTelegram(box);
 }
 
+/* ---------- ilk kullanım rehberi (2.8.4) ---------- */
+// Her adım bir hedefi parlatır; kullanıcı adımı gerçekten yapınca (olay ya da durum değişimi) kutlanır ve sıradakine geçilir.
+const Tour = (() => {
+  const keyStore = "nex-tour";
+  const steps = [
+    { id: "select", target: () => $("#keys").hidden ? $("#slots") : $("#keys"), title: "Bir tuş seç", text: "Ekrandaki ya da alttaki tuşlardan birine tıkla. Seçtiğin tuş turuncu çerçeveyle işaretlenir." },
+    { id: "assign", target: () => $(".library"), title: "Görev ata", text: "Soldaki Görevler listesinden bir görevi seçtiğin tuşa sürükle ya da göreve bir kez tıkla. (Ör. Medya > Oynat/Duraklat)" },
+    { id: "test", target: () => $("#test-btn") || $(".inspector"), title: "Dene", text: "Sağdaki \"Dene\" düğmesine bas: görev, tuşa basılmış gibi hemen çalışır." },
+    { id: "clear", target: () => $("#clear-btn") || $(".inspector"), title: "Görevi kaldır", text: "Bir görevi kaldırmak da kolay: \"Görevi kaldır\"a bas. Tuş yeniden boş olur." },
+    { id: "page", target: () => $("#screen-tabs"), title: "Sayfa değiştir", text: "Ekranın üstündeki sekmelerden başka bir sayfaya geç. Her sayfada ayrı tuşlar var." },
+    { id: "wheel", target: () => $("#wheels"), title: "Ses tekerleği ekle", text: "Alttaki \"＋ Tekerlek ekle\"ye bas ve bir hedef seç (ör. Discord ya da Spotify'ın sesi)." },
+  ];
+  let st = { step: -1, done: false };
+  try { st = { ...st, ...JSON.parse(localStorage.getItem(keyStore) || "{}") }; } catch (e) {}
+  let spot, tip, base = null;
+  const save = () => localStorage.setItem(keyStore, JSON.stringify(st));
+  const snapshot = () => ({ buttons: Object.keys(S.buttons || {}).length, page: ui.page, wheels: (S.extra_wheels || []).length });
+  function confetti(n = 60) {
+    const colors = ["#F2601C", "#2FBF71", "#3B82F6", "#F5A524", "#E5484D", "#A855F7"];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement("i"); c.className = "confetti";
+      c.style.left = (20 + Math.random() * 60) + "vw"; c.style.top = "-20px"; c.style.background = colors[i % colors.length];
+      c.style.setProperty("--dx", (Math.random() * 300 - 150) + "px"); c.style.setProperty("--rot", (Math.random() * 900 - 450) + "deg");
+      c.style.animationDuration = (1.4 + Math.random() * 1.2) + "s"; c.style.animationDelay = (Math.random() * .25) + "s";
+      document.body.append(c); setTimeout(() => c.remove(), 3000);
+    }
+  }
+  function cheer(text) {
+    const words = ["Aferin! 🎉", "Harika! ⭐", "Süper! 🚀", "Çok iyi! 👏", "Bravo! 🏆"];
+    const el = document.createElement("div"); el.className = "tour-cheer"; el.textContent = L(text || words[Math.floor(Math.random() * words.length)]);
+    document.body.append(el); setTimeout(() => el.remove(), 1500); confetti();
+  }
+  function clear() { spot?.remove(); tip?.remove(); spot = tip = null; }
+  function place() {
+    if (st.step < 0 || st.step >= steps.length || !tip) return;
+    const t = steps[st.step].target();
+    if (!t) return;
+    const r = t.getBoundingClientRect(), pad = 8;
+    Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = r.right + 16, top = r.top;
+    if (left + tw > innerWidth - 12) left = r.left - tw - 16;
+    if (left < 12) { left = Math.min(Math.max(12, r.left), innerWidth - tw - 12); top = r.bottom + 16; }
+    if (top + th > innerHeight - 12) top = Math.max(12, r.top - th - 16);
+    Object.assign(tip.style, { left: left + "px", top: Math.max(12, top) + "px" });
+  }
+  function show() {
+    clear();
+    if (REMOTE || st.done || st.step < 0) return;
+    if (st.step >= steps.length) return finish();
+    const s = steps[st.step];
+    base = snapshot();
+    spot = document.createElement("div"); spot.className = "tour-spot";
+    tip = document.createElement("div"); tip.className = "tour-tip";
+    tip.innerHTML = `<div class="dots">${steps.map((_, i) => `<i class="${i <= st.step ? "on" : ""}"></i>`).join("")}</div>
+      <h4>${esc(L(s.title))}</h4><p>${esc(L(s.text))}</p>
+      <div class="row"><button class="btn ghost" data-t="skip">${esc(L("Bu adımı atla"))}</button><button class="btn ghost" data-t="close">${esc(L("Rehberi kapat"))}</button></div>`;
+    tip.querySelector('[data-t="skip"]').onclick = () => next(false);
+    tip.querySelector('[data-t="close"]').onclick = () => { st.done = true; save(); clear(); toast(L("Rehberi istediğin zaman Ayarlar > Genel'den yeniden başlatabilirsin.")); };
+    document.body.append(spot, tip);
+    place();
+  }
+  function next(celebrate = true) {
+    if (celebrate) cheer();
+    st.step++; save();
+    setTimeout(show, celebrate ? 900 : 0);
+  }
+  function finish() {
+    clear(); st.done = true; save();
+    cheer("Hazırsın! 🏆"); confetti(120);
+    setTimeout(() => dialog({ title: L("Tebrikler!"), text: L("Tuş atamayı, denemeyi, kaldırmayı, sayfaları ve tekerlekleri öğrendin. Telefonu bağlamak için soldaki Web bölümüne, ayarlar için Ayarlar'a bakabilirsin."), ok: L("Başlayalım") }), 1300);
+  }
+  // Adım algılama: olaylar (seçim/deneme/kaldırma) ve durum değişimi (atama, sayfa, tekerlek)
+  function event(name) {
+    if (st.done || st.step < 0 || st.step >= steps.length) return;
+    if (steps[st.step].id === name) next();
+  }
+  function check() {
+    if (st.done || st.step < 0 || st.step >= steps.length || !base || !S.buttons) return place();
+    const now = snapshot(), id = steps[st.step].id;
+    if (id === "assign" && ui.selected && S.buttons[baseSig(ui.selected)]) return next();
+    if (id === "page" && now.page !== base.page) return next();
+    if (id === "wheel" && now.wheels > base.wheels) return next();
+    place();
+  }
+  setInterval(check, 500);
+  addEventListener("resize", place);
+  return {
+    event,
+    start(force) { if (REMOTE) return; if (force) st = { step: 0, done: false }; else if (st.done) return; if (st.step < 0) st.step = 0; save(); show(); },
+    resume() { if (!REMOTE && !st.done && st.step >= 0) show(); },
+  };
+})();
+setTimeout(() => Tour.resume(), 1500);   // yarım kalan rehber kaldığı yerden
+
 /* ---------- güncelleme (2.6.4) ---------- */
 let upd = {};
 function updateText() {
@@ -1450,6 +1558,7 @@ function showWelcome() {
     await api("settings", { key: "welcome_done", value: true }).catch(() => {});
     await switchMode(b.dataset.choose);
     if (b.dataset.choose === "web") document.querySelector('.rail [data-page="web"]').click();
+    else setTimeout(() => Tour.start(true), 1200);   // 2.8.4: cihazlı kurulumdan sonra ilk kullanım rehberi
   });
   box.hidden = false;
 }

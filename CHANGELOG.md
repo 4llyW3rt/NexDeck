@@ -5,6 +5,15 @@ Uygulama içindeki "Güncelleme Rehberi" kartı da aynı bilgiyi kısaca göster
 
 ---
 
+## 2.8.4 — 30.11.2026 (İlk kullanım rehberi)
+
+- `Tour` (app.html): 6 adım (select, assign, test, clear, page, wheel); hedef parlatılır (spot ışığı), adım olaylarla
+  (`Tour.event`) ya da durum değişimiyle (atama, sayfa, tekerlek sayısı) algılanır; her adımda "Aferin!" + konfeti, sonda tebrik penceresi.
+- Cihazlı karşılama seçiminden sonra kendiliğinden başlar; "Bu adımı atla", "Rehberi kapat"; ilerleme `localStorage` (`nex-tour`).
+  Ayarlar > Genel > "Rehberi başlat". Katman pencerelerin (z 80) altında kalır, tıklamaları engellemez.
+
+---
+
 ## 2.8.3 — 30.11.2026 (Discord kısayolları)
 
 - Discord eklentisi Ctrl+Shift+M / Ctrl+Shift+D gönderiyordu; bunlar Discord'un pencere içi kısayolları olduğundan yalnızca Discord
