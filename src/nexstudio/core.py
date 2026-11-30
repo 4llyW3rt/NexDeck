@@ -172,6 +172,9 @@ NEXSTUDIO_ZERO_WIDTH_WATERMARK = "​‌​‌‍​​‌‌‍‌​‌​‍�
 # =========================================================
 NEXSTUDIO_CHANGELOG = {
     "tr": [
+        ("2.8.5", "01.12.2026", [
+            "Masaüstünde de 'Kontrol | Düzenle' anahtarı: Kontrol modunda tuşa tek tıkla görev çalışır, yan paneller kapanır; Düzenle modunda soldan görev listesi ve sağda tuş ayarları açılır. Seçtiğin mod hatırlanır.",
+        ]),
         ("2.8.4", "30.11.2026", [
             "İlk kullanım rehberi: tuş seç, görev ata, dene, kaldır, sayfa değiştir ve tekerlek ekle adımları; her adımı yapınca uygulama kendisi algılar, 'Aferin!' ve konfetiyle kutlar.",
             "Rehber cihazlı ilk kurulumdan sonra kendiliğinden açılır; atlanabilir, kaldığı yerden devam eder, Ayarlar > Genel'den yeniden başlatılır.",
@@ -321,6 +324,9 @@ NEXSTUDIO_CHANGELOG = {
         ]),
     ],
     "en": [
+        ("2.8.5", "2026-12-01", [
+            "'Control | Edit' switch on the desktop too: in Control mode one click runs a key's action and the side panels close; Edit mode shows the action list and key settings. The chosen mode is remembered.",
+        ]),
         ("2.8.4", "2026-11-30", [
             "Getting-started guide: pick a key, assign an action, try it, remove it, switch pages and add a wheel; the app detects each step and celebrates with 'Well done!' and confetti.",
             "The guide opens after the first device setup; it can be skipped, resumes where you left off and can be restarted in Settings > General.",
@@ -464,7 +470,7 @@ import traceback
 import shutil
 from PyQt5.QtCore import QObject
 
-APP_VERSION = "2.8.4"
+APP_VERSION = "2.8.5"
 ERROR_LOG_FILE = os.path.join(LOGS_DIR, "error.log")
 CONFIG_BACKUP_FILE = CONFIG_FILE + ".bak"
 WEB_HISTORY_LIMIT = 100

@@ -22,6 +22,7 @@
 
 | Sürüm | Tarih | Özet |
 |---|---|---|
+| [2.8.5](../../releases/tag/nexstudio-v2.8.5) | 01.12.2026 | Masaüstünde Kontrol/Düzenle modu: tek tıkla çalıştırma |
 | [2.8.4](../../releases/tag/nexstudio-v2.8.4) | 30.11.2026 | Denetimli, kutlamalı ilk kullanım rehberi |
 | [2.8.3](../../releases/tag/nexstudio-v2.8.3) | 30.11.2026 | Discord sustur/sağırlaş arka planda ve oyunda da çalışır |
 | [2.8.2](../../releases/tag/nexstudio-v2.8.2) | 30.11.2026 | Ebeveyn kontrolü düzeltmeleri, tekerlek kaldırma, web modunda ekstra sayfalar |

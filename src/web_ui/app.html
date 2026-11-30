@@ -449,7 +449,7 @@ body.hide-rail .rail { z-index: 36; }
           <button class="btn" id="view-all">Tümünü göster</button>
         </div>
       </div>
-      <div class="modeswitch remote-only" role="group" aria-label="Mod">
+      <div class="modeswitch" role="group" aria-label="Mod">
         <button data-mode="control" aria-pressed="true">Kontrol</button>
         <button data-mode="edit" aria-pressed="false">Düzenle</button>
       </div>
@@ -558,7 +558,7 @@ const EMOJIS = "🎙️ 🔇 🔊 🔉 🎧 📷 🎬 🔴 ⏺️ ⏯️ ⏭️ 
 const ACCENTS = ["#F2601C", "#E5383B", "#3B82F6", "#10B981", "#A855F7", "#EAB308"];
 const PHYS_LABEL = { "ENC:BTN": "Tekerlek butonu" };
 let S = null;                     // çekirdekten gelen durum
-const ui = { page: 1, selected: null, pressTab: "short", mode: REMOTE ? "control" : "edit", libKey: "", audio: null };
+const ui = { page: 1, selected: null, pressTab: "short", mode: REMOTE ? "control" : (localStorage.getItem("nex-mode") || "edit"), libKey: "", audio: null };
 
 /* ---------- API ---------- */
 async function api(endpoint, body) {
@@ -721,7 +721,9 @@ function renderAll() {
   if ($("#nav-logs").hidden && $("#page-logs").classList.contains("active")) document.querySelector('.rail [data-page="device"]').click();
   document.querySelectorAll(".remote-only").forEach(e => e.hidden = !REMOTE);
   document.querySelectorAll(".control-only").forEach(e => e.hidden = !REMOTE || ui.mode !== "control");
-  document.body.classList.toggle("control", REMOTE && ui.mode === "control");
+  // 2.8.5: Kontrol/Düzenle masaüstünde de: Kontrol = tek tıkla çalıştır, yan paneller kapalı; Düzenle = görev listesi ve tuş ayarları
+  document.body.classList.toggle("control", ui.mode === "control");
+  document.querySelectorAll(".modeswitch button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === ui.mode));
   const web = S.app_mode === "web";
   $("#deck").classList.toggle("virtual", web);
   $("#virtual-tag").hidden = !web;
@@ -1463,7 +1465,7 @@ const Tour = (() => {
   addEventListener("resize", place);
   return {
     event,
-    start(force) { if (REMOTE) return; if (force) st = { step: 0, done: false }; else if (st.done) return; if (st.step < 0) st.step = 0; save(); show(); },
+    start(force) { if (REMOTE) return; if (ui.mode !== "edit") { ui.mode = "edit"; localStorage.setItem("nex-mode", "edit"); renderAll(); } if (force) st = { step: 0, done: false }; else if (st.done) return; if (st.step < 0) st.step = 0; save(); show(); },
     resume() { if (!REMOTE && !st.done && st.step >= 0) show(); },
   };
 })();
@@ -1593,6 +1595,7 @@ document.querySelectorAll(".rail [data-page]").forEach(b => b.onclick = () => {
 });
 document.querySelectorAll(".modeswitch button").forEach(b => b.onclick = () => {
   ui.mode = b.dataset.mode; document.querySelectorAll(".modeswitch button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  if (!REMOTE) localStorage.setItem("nex-mode", ui.mode);
   if (ui.mode === "control") ui.selected = null; renderAll();
 });
 /* ---------- tekerlek ---------- */

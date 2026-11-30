@@ -5,6 +5,14 @@ Uygulama içindeki "Güncelleme Rehberi" kartı da aynı bilgiyi kısaca göster
 
 ---
 
+## 2.8.5 — 01.12.2026 (Masaüstünde Kontrol / Düzenle)
+
+- Telefondaki "Kontrol | Düzenle" anahtarı masaüstünde de: Kontrol modunda tuşa tek tık `runKey` (görev çalışır, "Dene" gerekmez),
+  görev listesi ve tuş ayarları gizli; Düzenle modunda eskisi gibi. Mod `localStorage` (`nex-mode`) ile hatırlanır; ilk kullanım
+  rehberi başlarken Düzenle moduna geçer.
+
+---
+
 ## 2.8.4 — 30.11.2026 (İlk kullanım rehberi)
 
 - `Tour` (app.html): 6 adım (select, assign, test, clear, page, wheel); hedef parlatılır (spot ışığı), adım olaylarla
