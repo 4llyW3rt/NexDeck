@@ -5,6 +5,15 @@ Uygulama içindeki "Güncelleme Rehberi" kartı da aynı bilgiyi kısaca göster
 
 ---
 
+## 2.8.6 — 01.12.2026 (Kurulum düzeltmesi)
+
+- Bir kullanıcıda kurulum "IPersistFile::Save tamamlanamadı; kod 0x80070005. Erişim engellendi" ile durdu: masaüstü kısayolu
+  (`{autodesktop}\NexStudio.lnk`) yazılamadı. Olası sebepler: Windows Defender "Denetimli klasör erişimi" imzasız kurucuyu engelliyor ya da
+  masaüstü OneDrive'a bağlı. Masaüstü kısayolu artık `[Icons]` yerine `[Code]` içinde `try/except` ile oluşturulur; başarısız olursa
+  günlüğe yazılıp atlanır. Kaldırmada kısayol silinir (`[UninstallDelete]`).
+
+---
+
 ## 2.8.5 — 01.12.2026 (Masaüstünde Kontrol / Düzenle)
 
 - Telefondaki "Kontrol | Düzenle" anahtarı masaüstünde de: Kontrol modunda tuşa tek tık `runKey` (görev çalışır, "Dene" gerekmez),

@@ -172,6 +172,9 @@ NEXSTUDIO_ZERO_WIDTH_WATERMARK = "​‌​‌‍​​‌‌‍‌​‌​‍�
 # =========================================================
 NEXSTUDIO_CHANGELOG = {
     "tr": [
+        ("2.8.6", "01.12.2026", [
+            "Kurulum düzeltmesi: masaüstü kısayolu oluşturulamazsa (Windows Defender 'Denetimli klasör erişimi' ya da OneDrive'a bağlı masaüstü) kurulum artık 'Erişim engellendi' hatasıyla durmaz; kısayol atlanır, NexStudio Başlat menüsünden açılır.",
+        ]),
         ("2.8.5", "01.12.2026", [
             "Masaüstünde de 'Kontrol | Düzenle' anahtarı: Kontrol modunda tuşa tek tıkla görev çalışır, yan paneller kapanır; Düzenle modunda soldan görev listesi ve sağda tuş ayarları açılır. Seçtiğin mod hatırlanır.",
         ]),
@@ -324,6 +327,9 @@ NEXSTUDIO_CHANGELOG = {
         ]),
     ],
     "en": [
+        ("2.8.6", "2026-12-01", [
+            "Installer fix: if the desktop shortcut can't be created (Windows Defender 'Controlled folder access' or a OneDrive-synced desktop), setup no longer stops with 'Access denied'; the shortcut is skipped and NexStudio opens from the Start menu.",
+        ]),
         ("2.8.5", "2026-12-01", [
             "'Control | Edit' switch on the desktop too: in Control mode one click runs a key's action and the side panels close; Edit mode shows the action list and key settings. The chosen mode is remembered.",
         ]),
@@ -470,7 +476,7 @@ import traceback
 import shutil
 from PyQt5.QtCore import QObject
 
-APP_VERSION = "2.8.5"
+APP_VERSION = "2.8.6"
 ERROR_LOG_FILE = os.path.join(LOGS_DIR, "error.log")
 CONFIG_BACKUP_FILE = CONFIG_FILE + ".bak"
 WEB_HISTORY_LIMIT = 100

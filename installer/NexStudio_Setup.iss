@@ -1,7 +1,7 @@
 ; NexStudio Inno Setup betiği (2.6.4+: kullanıcı klasörüne kurulur, yönetici izni istemez)
 ; Önce build.bat çalıştırın, sonra bu dosyayı Inno Setup Compiler ile derleyin.
 #define MyAppName "NexStudio"
-#define MyAppVersion "2.8.5"
+#define MyAppVersion "2.8.6"
 #define MyAppPublisher "Ali Mert Taşcı / NexHub"
 #define MyAppExeName "NexStudio.exe"
 
@@ -19,7 +19,7 @@ DefaultDirName={autopf}\{#MyAppName}
 UsePreviousAppDir=no
 DefaultGroupName={#MyAppName}
 OutputDir=..\output
-OutputBaseFilename=NexStudio_Setup_2_8_5
+OutputBaseFilename=NexStudio_Setup_2_8_6
 SetupIconFile=..\src\app_icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2
@@ -44,7 +44,25 @@ Source: "..\dist\NexStudio\*"; DestDir: "{app}"; Flags: ignoreversion recursesub
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
+
+[UninstallDelete]
+Type: files; Name: "{autodesktop}\{#MyAppName}.lnk"
+
+[Code]
+// 2.8.6: Masaüstü kısayolu oluşturulamazsa (Defender "Denetimli klasör erişimi", OneDrive'a bağlı masaüstü vb.)
+// kurulum hata verip durmasın; kısayol atlanır, program Başlat menüsünden açılır.
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and WizardIsTaskSelected('desktopicon') then
+  begin
+    try
+      CreateShellLink(ExpandConstant('{autodesktop}\{#MyAppName}.lnk'), '{#MyAppName}',
+        ExpandConstant('{app}\{#MyAppExeName}'), '', ExpandConstant('{app}'), '', 0, SW_SHOWNORMAL);
+    except
+      Log('Masaüstü kısayolu oluşturulamadı: ' + GetExceptionMessage);
+    end;
+  end;
+end;
