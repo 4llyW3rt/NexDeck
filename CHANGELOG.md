@@ -5,6 +5,17 @@ Uygulama içindeki "Güncelleme Rehberi" kartı da aynı bilgiyi kısaca göster
 
 ---
 
+## 2.8.8 — 01.12.2026 (Ortak ağda telefon tanıma)
+
+- Sorun: hatırlanan telefon tekrar bağlanınca yeni cihaz görünüyordu. İki sebep: (1) "hatırla" çerezi adrese bağlı; ortak ağda bilgisayarın
+  IP'si değişince telefon çerezi göndermiyor; (2) cihaz kimliği `IP + User-Agent`'tan üretiliyordu, telefonun IP'si değişince yeni satır açılıyordu.
+- `make_web_device_id` artık yalnızca User-Agent'tan; `migrate_device_ids_v2` eski kayıtları birleştirir (güven, izin, engel, ad korunur).
+- Güvenlik dengesi: bekleyen ve verilen onaylar `approval_key = cihaz|IP` ile tutulur; aynı model telefonu olan başka biri onayı kullanamaz.
+- Hatırlanan cihaz çerezsiz gelirse onay penceresinde "Daha önce hatırlanan cihaz (bağlantı adresi değişmiş olabilir)" yazar; onay + hatırla aynı kayda bağlanır.
+- Not: aynı model + aynı tarayıcı sürümündeki iki telefon listede tek satır görünür; engelleme ikisine birden uygulanır.
+
+---
+
 ## 2.8.7 — 01.12.2026 (Görev atama düzeltmeleri)
 
 Selin (agy, Göz) kütüphanedeki 129 görevin tamamını bilgisayardan ve telefondan (boş ve dolu girdiyle) atamayı denedi

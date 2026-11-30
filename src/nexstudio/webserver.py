@@ -117,8 +117,47 @@ def mask_ip_for_log(ip):
 
 
 def make_web_device_id(ip, user_agent):
-    raw = f"{ip}|{user_agent or ''}"
+    """2.8.8: kimlik yalnızca tarayıcı bilgisinden (model + tarayıcı + sürüm). IP ortak/okul ağlarında değiştiği için
+    aynı telefon her seferinde yeni cihaz görünüyordu. Onay ise IP'ye bağlı kalır (bkz. approval_key)."""
+    raw = f"ua|{user_agent or ''}"
     return hashlib.sha256(raw.encode("utf-8", errors="ignore")).hexdigest()[:16]
+
+
+def approval_key(device_id, ip):
+    """2.8.8: bekleyen/verilmiş onay cihaz + IP'ye bağlı; aynı model telefonu olan başka biri onayı kullanamaz."""
+    return f"{device_id}|{ip}"
+
+
+def migrate_device_ids_v2():
+    """2.8.8: eski (IP + tarayıcı) anahtarlı kayıtları yeni (yalnızca tarayıcı) anahtarda birleştirir: güven, izin, engel ve ad korunur."""
+    try:
+        with CONFIG_LOCK:
+            known = state.APP_CONFIG.get("known_web_devices")
+            if not isinstance(known, dict) or state.APP_CONFIG.get("web_ids_v2"):
+                return
+            for old_id, rec in sorted(list(known.items()), key=lambda kv: str((kv[1] or {}).get("last_seen", "")) if isinstance(kv[1], dict) else ""):
+                if not isinstance(rec, dict) or not rec.get("user_agent"):
+                    continue
+                new_id = make_web_device_id("", rec["user_agent"])
+                if new_id == old_id:
+                    continue
+                cur = known.get(new_id)
+                if not isinstance(cur, dict):
+                    known[new_id] = rec
+                else:
+                    for flag in ("blocked", "allowed", "trusted", "auto_approve"):
+                        cur[flag] = bool(cur.get(flag) or rec.get(flag))
+                    if rec.get("trust_hash") and not cur.get("trust_hash"):
+                        cur["trust_hash"] = rec["trust_hash"]
+                    info = parse_web_client_info(cur.get("user_agent", ""))
+                    if rec.get("name") and cur.get("name") in ("", None, default_web_device_name(info)):
+                        cur["name"] = rec["name"]   # kullanıcının verdiği ad korunur
+                    cur["first_seen"] = min(str(cur.get("first_seen", "~")), str(rec.get("first_seen", "~")))
+                known.pop(old_id, None)
+            state.APP_CONFIG["web_ids_v2"] = True
+            save_config(state.APP_CONFIG)
+    except Exception:
+        write_error_log("Cihaz kimlikleri birleştirilemedi:\n" + traceback.format_exc())
 
 
 def web_client_info_text(ip, user_agent, include_known_name=True):
@@ -588,7 +627,8 @@ def end_web_sessions(device_id):
     with _WEB_LOCK:
         for key in [k for k, s in WEB_SESSIONS.items() if s["device"] == device_id]:
             del WEB_SESSIONS[key]
-        WEB_APPROVED.discard(device_id)
+        for key in [k for k in WEB_APPROVED if k.split("|")[0] == device_id]:
+            WEB_APPROVED.discard(key)
 
 
 def clear_all_web_sessions():
@@ -607,21 +647,26 @@ def online_web_devices(window=45):
 def web_approval_status(device_id, ip, user_agent):
     """Onay isteği oluşturur / durumunu döndürür: None (bekliyor), ('allow', remember), ('deny',), ('timeout',)."""
     now = time.time()
+    key = approval_key(device_id, ip)
     with _WEB_LOCK:
-        req = WEB_PENDING.get(device_id)
+        req = WEB_PENDING.get(key)
         if req and req["decision"] is None and now - req["since"] > APPROVAL_TIMEOUT:
             req["decision"] = "timeout"
         if req and req["decision"] is not None:
-            WEB_PENDING.pop(device_id, None)
+            WEB_PENDING.pop(key, None)
             if req["decision"] == "allow":
-                WEB_APPROVED.add(device_id)
+                WEB_APPROVED.add(key)
                 return ("allow", req.get("remember", False))
             return (req["decision"],)
         if not req:
             rec = web_device_record(device_id)
-            WEB_PENDING[device_id] = req = {
-                "id": device_id, "name": rec.get("name") or "Yeni cihaz",
-                "info": web_client_info_text(ip, user_agent, include_known_name=False),
+            info = web_client_info_text(ip, user_agent, include_known_name=False)
+            if rec.get("trust_hash"):
+                # 2.8.8: daha önce "hatırla" denmiş cihaz; çerez gelmediyse büyük ihtimalle bilgisayarın adresi değişti
+                info = "Daha önce hatırlanan cihaz (bağlantı adresi değişmiş olabilir) · " + info
+            WEB_PENDING[key] = req = {
+                "id": key, "device": device_id, "name": rec.get("name") or "Yeni cihaz",
+                "info": info,
                 "since": now, "decision": None, "remember": False, "notified": False,
             }
         notify = not req["notified"]
@@ -645,13 +690,14 @@ def pending_web_approvals():
         return out
 
 
-def decide_web_approval(device_id, allow, remember=False):
+def decide_web_approval(request_id, allow, remember=False):
     with _WEB_LOCK:
-        req = WEB_PENDING.get(device_id)
+        req = WEB_PENDING.get(request_id)
         if not req or req["decision"] is not None:
             return False
         req["decision"] = "allow" if allow else "deny"
         req["remember"] = bool(remember)
+    device_id = req.get("device", request_id)
     if allow:
         # 2.7.1: bilgisayardan onay sahibin açık izni sayılır; "Sadece izin verdiğim cihazlar" açıkken de cihaz izinli olur
         with CONFIG_LOCK:
@@ -1181,11 +1227,12 @@ class MobileHandler(BaseHTTPRequestHandler):
             if access_mode in ("approve", "pin_approve"):
                 if is_api_path:
                     return self._send_json({"ok": False, "error": "Oturum yok. Sayfayı yenile."}, status=401)
-                if raw_device not in WEB_APPROVED:
+                akey = approval_key(raw_device, client_ip)
+                if akey not in WEB_APPROVED:
                     touch_web_device(raw_device, client_ip, client_ua, allowed_default=not state.APP_CONFIG.get("web_known_only", False))
                     decision = web_approval_status(raw_device, client_ip, client_ua)
                     if decision is None:
-                        req = WEB_PENDING.get(raw_device) or {"since": time.time()}
+                        req = WEB_PENDING.get(akey) or {"since": time.time()}
                         return self._send_waiting_page(APPROVAL_TIMEOUT - (time.time() - req["since"]))
                     if decision[0] != "allow":
                         # 2.7.2: reddedilen ve zaman aşımına uğrayan istekler başlıklı bilgi sayfası döner
@@ -1205,7 +1252,7 @@ class MobileHandler(BaseHTTPRequestHandler):
                 extra_cookies.append(f"{SESSION_COOKIE}={new_session}; Path=/; HttpOnly; SameSite=Lax")
                 # 2.7.3: onay kısa süreli; sonrasında çerezler geçerli (çerezsiz/bozuk çerezle gelen yeniden onay ister).
                 # 15 sn pay: telefon sayfayı aynı anda iki kez isterse ikinci onay penceresi çıkmasın.
-                _t = threading.Timer(15, WEB_APPROVED.discard, [raw_device]); _t.daemon = True; _t.start()
+                _t = threading.Timer(15, WEB_APPROVED.discard, [approval_key(raw_device, client_ip)]); _t.daemon = True; _t.start()
         else:
             touch_web_device(trusted_device_id or session_device, client_ip, client_ua)
             if trusted_device_id and not session_device and not is_api_path:
@@ -3489,6 +3536,7 @@ class MobileServerThread(QThread):
     def run(self):
         try:
             migrate_trusted_web_devices()   # 2.7.1: eski TRUST- kayıtlarını cihaz kaydıyla birleştir
+            migrate_device_ids_v2()   # 2.8.8: IP'li eski cihaz kimliklerini tek kayıtta birleştir
             self.server = NexStudioHTTPServer(('0.0.0.0', self.port), MobileHandler)
             self.is_running = True
             self.server_started.emit(self.port)

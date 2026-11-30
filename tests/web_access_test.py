@@ -9,7 +9,7 @@ SRC, DATA = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 os.makedirs(DATA, exist_ok=True)
 # 2.7.1: eski sürümden kalan ayrı "TRUST-..." kaydı (IP + tarayıcı ile eşleşir) ve eşleşmeyen bir kayıt
 LEGACY_UA, LEGACY_TOKEN = "Mozilla/5.0 (Linux; Android 13; LegacyPhone) Chrome/110 Mobile", "legacy-trust-token-271"
-LEGACY_RAW = hashlib.sha256(f"127.0.0.1|{LEGACY_UA}".encode()).hexdigest()[:16]
+LEGACY_RAW = hashlib.sha256(f"ua|{LEGACY_UA}".encode()).hexdigest()[:16]   # 2.8.8: kimlik yalnızca tarayıcı bilgisinden
 json.dump({"ui_mode": "classic", "auto_connect": False, "welcome_done": True, "web_access_mode": "pin",
            "known_web_devices": {
                LEGACY_RAW: {"name": "Telefon - Chrome", "allowed": True, "user_agent": LEGACY_UA, "ip": "127.0.0.1",

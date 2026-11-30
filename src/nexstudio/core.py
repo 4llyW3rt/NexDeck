@@ -172,6 +172,10 @@ NEXSTUDIO_ZERO_WIDTH_WATERMARK = "​‌​‌‍​​‌‌‍‌​‌​‍�
 # =========================================================
 NEXSTUDIO_CHANGELOG = {
     "tr": [
+        ("2.8.8", "01.12.2026", [
+            "Telefon tanıma: okul/yurt gibi ortak ağlarda IP değişince aynı telefon her seferinde yeni cihaz görünüyordu; artık model ve tarayıcıdan tanınır, listede tek satır kalır (eski kayıtlar birleştirilir).",
+            "Hatırlanan bir telefon bilgisayarın adresi değiştiği için tanınamazsa onay penceresi 'Daha önce hatırlanan cihaz' diye belirtir; onaylayınca eski kayda bağlanır.",
+        ]),
         ("2.8.7", "01.12.2026", [
             "Telefondan 'Özel Web Sitesi Aç' artık atanabiliyor (önce görev atanır, adres sonra yazılır); adresi boş tuş hiçbir şey açmaz.",
             "Pencere Yönetimi (Tam Ekran, Sola/Sağa Yasla, Aşağı İndir, Diğer Ekrana Taşı, Tüm Pencereleri Küçült) ve 'Tam Ekranı Kaydet': sürükleyince sabit kısayolları siliniyordu, tuş hiçbir şey yapmıyordu; düzeltildi ve telefondan da atanabiliyorlar.",
@@ -331,6 +335,10 @@ NEXSTUDIO_CHANGELOG = {
         ]),
     ],
     "en": [
+        ("2.8.8", "2026-12-01", [
+            "Phone recognition: on shared networks (school, dorm) a changing IP made the same phone show up as a new device every time; it's now recognized by model and browser and stays one row (old entries are merged).",
+            "If a remembered phone isn't recognized because the computer's address changed, the approval prompt says 'Previously remembered device'; approving links it to the old entry.",
+        ]),
         ("2.8.7", "2026-12-01", [
             "'Open custom website' can now be assigned from the phone (assign first, type the address after); a key without an address opens nothing.",
             "Window management tasks (Fullscreen, Snap left/right, Minimize, Move to other screen, Show desktop) and 'Save full screen' lost their built-in shortcut when dragged onto a key; fixed, and they can be assigned from the phone too.",
@@ -484,7 +492,7 @@ import traceback
 import shutil
 from PyQt5.QtCore import QObject
 
-APP_VERSION = "2.8.7"
+APP_VERSION = "2.8.8"
 ERROR_LOG_FILE = os.path.join(LOGS_DIR, "error.log")
 CONFIG_BACKUP_FILE = CONFIG_FILE + ".bak"
 WEB_HISTORY_LIMIT = 100
