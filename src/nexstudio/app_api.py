@@ -179,7 +179,10 @@ def action_emoji(category, name, action):
     return "✨"
 
 
-def action_needs(action):
+def action_needs(action, preset=False):
+    # 2.8.7: kütüphanede kısayolu/metni sabit tanımlı hazır görevler (ör. "Sola Yasla" = win+left) kullanıcıdan girdi istemez
+    if preset:
+        return ""
     return {"custom_web": "web", "custom_app": "app", "custom_hotkey": "hotkey", "type_text": "text", "web": "browser"}.get(
         (action or {}).get("type", ""), "")
 
@@ -302,7 +305,7 @@ class AppApi:
         for cat, actions in get_all_macros().items():
             items = []
             for name, action in actions.items():
-                items.append({"name": name, "emoji": action_emoji(cat, name, action), "needs": action_needs(action)})
+                items.append({"name": name, "emoji": action_emoji(cat, name, action), "needs": action_needs(action, bool(action.get("custom_arg")))})
             library.append({"cat": cat, "items": items})
         buttons = {}
         for sig, bcfg in (cfg.get("buttons") or {}).items():
@@ -314,7 +317,7 @@ class AppApi:
                 "emoji": bcfg.get("emoji") or action_emoji(bcfg.get("category", ""), bcfg.get("name", ""), action),
                 "icon": bcfg.get("icon", ""),
                 "details": format_action_details(action),
-                "needs": action_needs(action),
+                "needs": action_needs(action, bool(((get_all_macros().get(bcfg.get("category", "")) or {}).get(bcfg.get("name", "")) or {}).get("custom_arg"))),
                 "arg": action.get("custom_arg", ""),
                 "browser": action.get("browser", "default"),
                 "app_action": action.get("app_action", "open"),
@@ -546,12 +549,14 @@ class AppApi:
             raise ValueError("Görev bulunamadı")
         action = copy.deepcopy(macros[cat][act])
         atype = action.get("type")
-        if remote and atype in _LOCAL_ONLY_TASK_TYPES:
+        preset = bool(action.get("custom_arg"))   # 2.8.7: sabit kısayollu hazır görev (kullanıcı girdisi yok)
+        if remote and atype in _LOCAL_ONLY_TASK_TYPES and not preset:
             # 2.7.1: PIN'i bilen biri telefondan istediği programı çalıştıramasın (atanmış tuşa basmak serbest)
             raise PermissionError("Bu görev sadece bilgisayardan atanabilir.")
-        if atype in ("custom_web", "custom_app", "custom_hotkey", "type_text"):
+        if atype in ("custom_web", "custom_app", "custom_hotkey", "type_text") and not preset:
             action["custom_arg"] = str(body.get("arg", "")).strip()
-        if remote and atype == "custom_web" and not is_safe_web_url(action["custom_arg"]):
+        # 2.8.7: telefonda önce görev atanır, adres sonra yazılır -> boş adres serbest (boş adresli tuş hiçbir şey açmaz)
+        if remote and atype == "custom_web" and action["custom_arg"] and not is_safe_web_url(action["custom_arg"]):
             # 2.7.1: adres tarayıcı komutuna tırnak içinde eklenir; tırnak/boşluk/% ile komut eklenemesin
             raise ValueError("Geçersiz web adresi")
         if atype in ("custom_web", "web"):

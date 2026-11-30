@@ -172,6 +172,10 @@ NEXSTUDIO_ZERO_WIDTH_WATERMARK = "​‌​‌‍​​‌‌‍‌​‌​‍�
 # =========================================================
 NEXSTUDIO_CHANGELOG = {
     "tr": [
+        ("2.8.7", "01.12.2026", [
+            "Telefondan 'Özel Web Sitesi Aç' artık atanabiliyor (önce görev atanır, adres sonra yazılır); adresi boş tuş hiçbir şey açmaz.",
+            "Pencere Yönetimi (Tam Ekran, Sola/Sağa Yasla, Aşağı İndir, Diğer Ekrana Taşı, Tüm Pencereleri Küçült) ve 'Tam Ekranı Kaydet': sürükleyince sabit kısayolları siliniyordu, tuş hiçbir şey yapmıyordu; düzeltildi ve telefondan da atanabiliyorlar.",
+        ]),
         ("2.8.6", "01.12.2026", [
             "Kurulum düzeltmesi: masaüstü kısayolu oluşturulamazsa (Windows Defender 'Denetimli klasör erişimi' ya da OneDrive'a bağlı masaüstü) kurulum artık 'Erişim engellendi' hatasıyla durmaz; kısayol atlanır, NexStudio Başlat menüsünden açılır.",
         ]),
@@ -327,6 +331,10 @@ NEXSTUDIO_CHANGELOG = {
         ]),
     ],
     "en": [
+        ("2.8.7", "2026-12-01", [
+            "'Open custom website' can now be assigned from the phone (assign first, type the address after); a key without an address opens nothing.",
+            "Window management tasks (Fullscreen, Snap left/right, Minimize, Move to other screen, Show desktop) and 'Save full screen' lost their built-in shortcut when dragged onto a key; fixed, and they can be assigned from the phone too.",
+        ]),
         ("2.8.6", "2026-12-01", [
             "Installer fix: if the desktop shortcut can't be created (Windows Defender 'Controlled folder access' or a OneDrive-synced desktop), setup no longer stops with 'Access denied'; the shortcut is skipped and NexStudio opens from the Start menu.",
         ]),
@@ -476,7 +484,7 @@ import traceback
 import shutil
 from PyQt5.QtCore import QObject
 
-APP_VERSION = "2.8.6"
+APP_VERSION = "2.8.7"
 ERROR_LOG_FILE = os.path.join(LOGS_DIR, "error.log")
 CONFIG_BACKUP_FILE = CONFIG_FILE + ".bak"
 WEB_HISTORY_LIMIT = 100

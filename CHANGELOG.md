@@ -5,6 +5,18 @@ Uygulama içindeki "Güncelleme Rehberi" kartı da aynı bilgiyi kısaca göster
 
 ---
 
+## 2.8.7 — 01.12.2026 (Görev atama düzeltmeleri)
+
+Selin (agy, Göz) kütüphanedeki 129 görevin tamamını bilgisayardan ve telefondan (boş ve dolu girdiyle) atamayı denedi
+(`tests/assign_all_tasks_test.py`, 394 kontrol) ve iki hata buldu:
+- **"Özel Web Sitesi Aç" telefondan atanamıyordu:** arayüz önce görevi boş adresle atıyor, adres sonra yazılıyor; 2.7.3'teki
+  `is_safe_web_url` boş adresi reddediyordu. Boş adres artık serbest (yalnızca dolu adres denetlenir); `engine` boş adresli tuşta hiçbir şey açmaz.
+- **Sabit kısayollu hazır görevler** (Pencere Yönetimi ×6, "Tam Ekranı Kaydet") `custom_hotkey` türünde tanımlı olduğundan
+  sürükleyince `custom_arg` boşla eziliyor (tuş çalışmıyordu) ve telefondan reddediliyordu. Kütüphanede `custom_arg`'ı dolu olan
+  görevler artık "hazır" sayılır: girdi istemez, ezilmez, telefondan atanabilir.
+
+---
+
 ## 2.8.6 — 01.12.2026 (Kurulum düzeltmesi)
 
 - Bir kullanıcıda kurulum "IPersistFile::Save tamamlanamadı; kod 0x80070005. Erişim engellendi" ile durdu: masaüstü kısayolu

@@ -730,7 +730,9 @@ def _execute_macro_now(action):
             subprocess.Popen([NIRCMD_PATH] + action["cmd"].split(), creationflags=0x08000000)
         elif action["type"] in ["web", "custom_web"]:
             browser = action.get("browser", "default")
-            url = action.get("cmd", "") if action["type"] == "web" else action.get("custom_arg", "")
+            url = (action.get("cmd", "") if action["type"] == "web" else action.get("custom_arg", "")).strip()
+            if not url:
+                return   # 2.8.7: adresi henüz yazılmamış tuş hiçbir şey açmaz
             if not url.startswith("http"): url = "https://" + url
             
             # 2.7.3: adres kabuğa (cmd) verilmez; tarayıcı App Paths kaydından bulunup argüman listesiyle açılır
