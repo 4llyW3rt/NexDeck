@@ -1318,18 +1318,14 @@ class MobileHandler(BaseHTTPRequestHandler):
             return
 
         if self.path.startswith(f'/{token}/api/save_page_name'):
-            page = params.get('page', [''])[0]
-            name = params.get('name', [''])[0]
-            if "page_names" not in state.APP_CONFIG:
-                state.APP_CONFIG["page_names"] = {}
-            state.APP_CONFIG["page_names"][page] = name
-            save_config(state.APP_CONFIG)
-            self.send_response(200)
-            self.end_headers()
-            self.wfile.write(b"OK")
-            return
+            # 2.8.9: eski uç da yeni API'nin doğrulamasından geçer (geçerli sayfa, en fazla 20 karakter)
+            st, payload = _lazy('app_api', 'AppApi').dispatch("POST", "page_name", {"page": params.get('page', [''])[0], "name": params.get('name', [''])[0]}, remote=True)
+            return self._send_json(payload, status=st)
 
         if self.path.startswith(f'/{token}/api/save_accent'):
+            # 2.8.9: telefon bilgisayarın tema rengini değiştiremez (yeni API'de de "theme" yalnızca bilgisayardan)
+            return self._send_json({"ok": False, "error": "Bu işlem sadece bilgisayardan yapılabilir."}, status=403)
+        if False:
             color = params.get('color', [''])[0].strip()
             if re.match(r'^#[0-9A-Fa-f]{6}$', color):
                 state.APP_CONFIG["accent_color"] = color.upper()
@@ -1412,7 +1408,8 @@ class MobileHandler(BaseHTTPRequestHandler):
             login_method = {"approve": "Onaylı giriş", "pin_approve": "PIN + onaylı giriş"}.get(access_mode, "PIN girişi")
         self._log_web_login_once(login_method, trusted_device_id)
         # 2.5: Telefonda da yeni arayüz (NexStudio Web). Eski web arayüzü: adresin sonuna ?classic=1
-        if params.get("classic", [""])[0] != "1" and os.path.exists(os.path.join(_lazy('app_api', 'WEB_UI_DIR'), "app.html")):
+        # 2.8.9: eski telefon arayüzü (?classic=1) kapatıldı; her zaman yeni arayüz
+        if os.path.exists(os.path.join(_lazy('app_api', 'WEB_UI_DIR'), "app.html")):
             if "pin" in params:
                 # PIN adres çubuğunda kalmasın: oturum çerezi verildi, temiz adrese yönlendir
                 return self._send_with_cookies(b"", "text/plain", extra_cookies, status=302, location=f"/{token}")

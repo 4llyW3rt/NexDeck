@@ -22,6 +22,7 @@
 
 | Sürüm | Tarih | Özet |
 |---|---|---|
+| [2.8.9](../../releases/tag/nexstudio-v2.8.9) | 01.12.2026 | Güvenlik sertleştirme (Aylin'in denetimi) |
 | [2.8.8](../../releases/tag/nexstudio-v2.8.8) | 01.12.2026 | Ortak ağlarda telefon tanıma düzeltmesi |
 | [2.8.7](../../releases/tag/nexstudio-v2.8.7) | 01.12.2026 | Görev atama düzeltmeleri (Özel Web Sitesi telefondan, Pencere Yönetimi kısayolları) |
 | [2.8.6](../../releases/tag/nexstudio-v2.8.6) | 01.12.2026 | Kurulumda masaüstü kısayolu hatası (Erişim engellendi) düzeltildi |

@@ -733,7 +733,7 @@ def _execute_macro_now(action):
             url = (action.get("cmd", "") if action["type"] == "web" else action.get("custom_arg", "")).strip()
             if not url:
                 return   # 2.8.7: adresi henüz yazılmamış tuş hiçbir şey açmaz
-            if not url.startswith("http"): url = "https://" + url
+            if not url.lower().startswith(("http://", "https://")): url = "https://" + url   # 2.8.9: "http.a/.." göreli yol olmasın
             
             # 2.7.3: adres kabuğa (cmd) verilmez; tarayıcı App Paths kaydından bulunup argüman listesiyle açılır
             exe = _browser_exe({"chrome": "chrome.exe", "edge": "msedge.exe", "firefox": "firefox.exe"}.get(browser, ""))
@@ -746,9 +746,9 @@ def _execute_macro_now(action):
             if app_action == "open":
                 os.startfile(app_path)
             elif app_action == "close":
-                subprocess.Popen(f'taskkill /IM "{os.path.basename(app_path)}" /T', shell=True, creationflags=0x08000000)
+                subprocess.Popen(["taskkill", "/IM", os.path.basename(app_path), "/T"], creationflags=0x08000000)
             elif app_action == "force_close":
-                subprocess.Popen(f'taskkill /IM "{os.path.basename(app_path)}" /F /T', shell=True, creationflags=0x08000000)
+                subprocess.Popen(["taskkill", "/IM", os.path.basename(app_path), "/F", "/T"], creationflags=0x08000000)
         elif action["type"] == "type_text":
             if HAS_KEYBOARD:
                 keyboard.write(action.get("custom_arg", ""), delay=0.01)

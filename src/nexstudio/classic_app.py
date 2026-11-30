@@ -3213,6 +3213,9 @@ class NexHubApp(QMainWindow):
         self.show_saved_feedback(tr("saved_short"))
 
     def toggle_startup(self):
+        if self.config.get("start_with_win") and self.parental_blocks_quit():
+            QMessageBox.warning(self, "NexStudio", "Ebeveyn kontrolü açık. Bunu kapatmak için Ebeveyn bölümünden şifreyle oturum aç.")
+            return   # 2.8.9
         self.config["start_with_win"] = not self.config.get("start_with_win", False)
         self.chk_startup.setText("✅ " + tr("start_win") if self.config.get("start_with_win") else "❌ " + tr("start_win"))
         save_config(self.config)
@@ -3255,6 +3258,9 @@ class NexHubApp(QMainWindow):
         os.startfile(ERROR_LOG_FILE)
 
     def toggle_bg(self):
+        if self.config.get("run_in_bg") and self.parental_blocks_quit():
+            QMessageBox.warning(self, "NexStudio", "Ebeveyn kontrolü açık. Bunu kapatmak için Ebeveyn bölümünden şifreyle oturum aç.")
+            return   # 2.8.9
         self.config["run_in_bg"] = not self.config.get("run_in_bg", False)
         self.chk_bg.setText("✅ " + tr("run_bg") if self.config.get("run_in_bg") else "❌ " + tr("run_bg"))
         save_config(self.config)

@@ -172,6 +172,11 @@ NEXSTUDIO_ZERO_WIDTH_WATERMARK = "​‌​‌‍​​‌‌‍‌​‌​‍�
 # =========================================================
 NEXSTUDIO_CHANGELOG = {
     "tr": [
+        ("2.8.9", "01.12.2026", [
+            "Güvenlik (Aylin'in denetimi): telefondan girilen web adresi artık her zaman web adresi olarak açılır, bilgisayarda dosya açtıramaz; eski telefon sayfası (?classic=1) kapatıldı; telefon bilgisayarın tema rengini değiştiremez.",
+            "Ebeveyn kontrolü açıkken klasik görünümden de 'Windows ile başlat' ve 'Arka planda çalış' şifresiz kapatılamaz.",
+            "Kurulum dosyasında sürüm ve yayıncı bilgisi.",
+        ]),
         ("2.8.8", "01.12.2026", [
             "Telefon tanıma: okul/yurt gibi ortak ağlarda IP değişince aynı telefon her seferinde yeni cihaz görünüyordu; artık model ve tarayıcıdan tanınır, listede tek satır kalır (eski kayıtlar birleştirilir).",
             "Hatırlanan bir telefon bilgisayarın adresi değiştiği için tanınamazsa onay penceresi 'Daha önce hatırlanan cihaz' diye belirtir; onaylayınca eski kayda bağlanır.",
@@ -335,6 +340,11 @@ NEXSTUDIO_CHANGELOG = {
         ]),
     ],
     "en": [
+        ("2.8.9", "2026-12-01", [
+            "Security (Aylin's review): a web address entered on the phone always opens as a web address and can't open a local file; the old phone page (?classic=1) is gone; the phone can't change the desktop accent color.",
+            "With parental control on, 'Start with Windows' and 'Run in background' can't be turned off without the password from the classic view either.",
+            "Installer now carries version and publisher info.",
+        ]),
         ("2.8.8", "2026-12-01", [
             "Phone recognition: on shared networks (school, dorm) a changing IP made the same phone show up as a new device every time; it's now recognized by model and browser and stays one row (old entries are merged).",
             "If a remembered phone isn't recognized because the computer's address changed, the approval prompt says 'Previously remembered device'; approving links it to the old entry.",
@@ -492,7 +502,7 @@ import traceback
 import shutil
 from PyQt5.QtCore import QObject
 
-APP_VERSION = "2.8.8"
+APP_VERSION = "2.8.9"
 ERROR_LOG_FILE = os.path.join(LOGS_DIR, "error.log")
 CONFIG_BACKUP_FILE = CONFIG_FILE + ".bak"
 WEB_HISTORY_LIMIT = 100

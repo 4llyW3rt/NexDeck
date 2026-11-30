@@ -1,7 +1,7 @@
 ; NexStudio Inno Setup betiği (2.6.4+: kullanıcı klasörüne kurulur, yönetici izni istemez)
 ; Önce build.bat çalıştırın, sonra bu dosyayı Inno Setup Compiler ile derleyin.
 #define MyAppName "NexStudio"
-#define MyAppVersion "2.8.8"
+#define MyAppVersion "2.8.9"
 #define MyAppPublisher "Ali Mert Taşcı / NexHub"
 #define MyAppExeName "NexStudio.exe"
 
@@ -11,6 +11,10 @@ AppId={{B9E9D60E-6E6E-4C9B-9A9A-NEXSTUDIO158}}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
+VersionInfoVersion={#MyAppVersion}
+VersionInfoCompany={#MyAppPublisher}
+VersionInfoDescription=NexStudio Kurulumu
+VersionInfoProductName={#MyAppName}
 ; 2.6.4: Kullanıcı başına kurulum -> %LOCALAPPDATA%\Programs\NexStudio.
 ; Yönetici izni (UAC) gerekmez; otomatik güncelleme sessizce kurabilir (Chrome/Discord/VS Code gibi).
 PrivilegesRequired=lowest
@@ -19,7 +23,7 @@ DefaultDirName={autopf}\{#MyAppName}
 UsePreviousAppDir=no
 DefaultGroupName={#MyAppName}
 OutputDir=..\output
-OutputBaseFilename=NexStudio_Setup_2_8_8
+OutputBaseFilename=NexStudio_Setup_2_8_9
 SetupIconFile=..\src\app_icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2

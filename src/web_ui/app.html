@@ -1124,7 +1124,7 @@ function renderSettings() {
     <div class="set-group"><h3>Genel</h3>
       ${REMOTE ? "" : `<div class="set-row"><div>İlk kullanım rehberi<div class="desc">Tuş atama, deneme, sayfalar ve tekerlekleri adım adım gösterir.</div></div><button class="btn" id="tour-restart">Rehberi başlat</button></div>`}
       <div class="set-row"><div>Ebeveyn kontrolü<div class="desc">Kenar çubuğuna "Ebeveyn" bölümünü ekler: kişisel şifre, günlük süre ve saat sınırı, süre bitince kilit.</div></div>${sw("parental_ui", st.parental_ui)}</div>
-      <div class="set-row"><div>NexStudio ${esc(S.version)}<div class="desc" id="upd-desc">${updateText()}</div></div>
+      <div class="set-row"><div>NexStudio ${esc(S.version)}<div class="desc" id="upd-desc">${esc(updateText())}</div></div>
         <div class="row" id="upd-actions">${updateButtons()}</div></div>
       <div class="set-row"><div>Güncellemeleri otomatik denetle<div class="desc">Günde bir kez GitHub'daki son sürüme bakar; yeni sürüm olunca haber verir.</div></div>${sw("update_check", ((S.settings || {}).update_check ?? upd.auto_check) !== false)}</div>
       ${(upd.legacy || []).length ? `<div class="mode-card"><span class="big">🧹</span><div class="grow"><h4>Eski kurulum bulundu</h4><p>Bilgisayarda eski bir NexStudio kopyası duruyor (Program Files). Kaldırmak için Windows bir kez yönetici izni sorar; ayarların ve tuş atamaların silinmez.</p></div><button class="btn" id="remove-legacy">Kaldır</button></div>` : ""}

@@ -556,6 +556,8 @@ class AppApi:
         if atype in ("custom_web", "custom_app", "custom_hotkey", "type_text") and not preset:
             action["custom_arg"] = str(body.get("arg", "")).strip()
         # 2.8.7: telefonda önce görev atanır, adres sonra yazılır -> boş adres serbest (boş adresli tuş hiçbir şey açmaz)
+        if atype == "custom_web" and action["custom_arg"] and "://" not in action["custom_arg"]:
+            action["custom_arg"] = "https://" + action["custom_arg"]   # 2.8.9: adres her zaman şemayla saklanır
         if remote and atype == "custom_web" and action["custom_arg"] and not is_safe_web_url(action["custom_arg"]):
             # 2.7.1: adres tarayıcı komutuna tırnak içinde eklenir; tırnak/boşluk/% ile komut eklenemesin
             raise ValueError("Geçersiz web adresi")
@@ -985,6 +987,8 @@ def is_safe_web_url(url):
     except ValueError:
         return False
     host = parts.hostname or ""
+    if ".." in host or host.startswith(".") or host.endswith("."):
+        return False   # 2.8.9
     return parts.scheme.lower() in ("http", "https") and (bool(re.fullmatch(r"[A-Za-z0-9.-]{1,253}", host)) and "." in host or host == "localhost")
 
 

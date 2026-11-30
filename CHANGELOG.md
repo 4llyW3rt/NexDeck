@@ -5,6 +5,19 @@ Uygulama içindeki "Güncelleme Rehberi" kartı da aynı bilgiyi kısaca göster
 
 ---
 
+## 2.8.9 — 01.12.2026 (Güvenlik denetimi — Aylin/Kalkan)
+
+Önceki 7 bulgunun tamamı kapalı doğrulandı (`security_audit_286.py`, 73/78). Yeni bulgular ve düzeltmeler:
+- **Yüksek:** telefondan `custom_web` adresine `http.a/../../Windows/win.ini` gibi göreli yol yazılabiliyordu; `engine` yalnızca "http" ile
+  başlayıp başlamadığına baktığı için `webbrowser.open` yerel dosya açabiliyordu. Adres artık `https://` ile saklanır, `engine` yalnızca
+  `http://`/`https://` kabul eder; alan adında `..` reddedilir.
+- **Orta:** klasik görünümde `toggle_startup` / `toggle_bg` ebeveyn oturumu istemiyordu → `parental_blocks_quit` kontrolü.
+- **Orta:** eski telefon sayfası (`?classic=1`) ve `/api/save_page_name` doğrulamasızdı (saklı XSS). Eski sayfa kapatıldı; uç `AppApi` doğrulamasına yönlendirildi.
+- **Düşük:** `/api/save_accent` telefondan tema değiştirebiliyordu → 403; `updateText()` kaçışlı; `taskkill` kabuksuz argüman listesiyle.
+- Kurulum dosyasına `VersionInfo*` (sürüm, yayıncı) eklendi. SmartScreen'in kök nedeni: imzasız dosya + her sürümde sıfırlanan itibar.
+
+---
+
 ## 2.8.8 — 01.12.2026 (Ortak ağda telefon tanıma)
 
 - Sorun: hatırlanan telefon tekrar bağlanınca yeni cihaz görünüyordu. İki sebep: (1) "hatırla" çerezi adrese bağlı; ortak ağda bilgisayarın
