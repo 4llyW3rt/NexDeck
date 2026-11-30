@@ -5,6 +5,18 @@ Uygulama içindeki "Güncelleme Rehberi" kartı da aynı bilgiyi kısaca göster
 
 ---
 
+## 2.8.2 — 30.11.2026 (Kullanıcı geri bildirimi düzeltmeleri)
+
+- **Ebeveyn kontrolü:** varsayılan kullanım saatleri `00:00–00:00` (sınır yok). 2.8.0/2.8.1 ayarlanmadan `07:00–22:00` yazıyordu ve
+  22:00'de "kendi kendine" kilitliyordu; açılışta bir kez düzeltilir (`hours_v2`). Kontrol açılırken kurallar onay penceresinde özetlenir.
+- **Saat dışı kilitte ek süre:** "Ebeveynden ek süre iste" ve şifreyle ek süre artık saat dışındayken de var; saat dışında ek süre
+  o kadar dakika açık kalma demektir (`_open_until`, monotonic). Telegram kurulu değilse kilit ekranında bilgi yazar.
+- **Ekstra tekerlekler:** belirsiz "⋯ > seçim listesi" yerine görünür ✎ / ✕ düğmeleri (kaldırma onaylı); sağ tık da kaldırır.
+- **Web modu sayfaları:** "Cihazla aynı" düzende `web_extra_pages` (0–4) ile Sayfa 5–8 (`WEB:P5..P8`, ◀ + 6 tuş + ▶); telefondan da eklenebilir.
+- Profil geçişinde kayıt kontrol edildi: atamalar her değişiklikte anında kaydediliyor (değişiklik gerekmedi).
+
+---
+
 ## 2.8.1 — 27.11.2026 (Ebeveyn kontrolü + Telegram)
 
 - `telegram.py`: ebeveynin kendi botu üzerinden köprü (sunucusuz). Eşleştirme: bellekte tutulan, 10 dk geçerli 6 haneli kod

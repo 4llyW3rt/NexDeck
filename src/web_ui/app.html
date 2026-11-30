@@ -305,7 +305,9 @@ body.hide-lib.hide-insp #page-device { grid-template-columns: 1fr; }
 .wheel { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 92px; position: relative; }
 .wheel .knob { width: 72px; }
 .wheel .knob-label { font-size: 11px; max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wheel .wedit { position: absolute; top: -6px; right: 2px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line); background: #262B36; color: #ECEEF3; cursor: pointer; font-size: 13px; line-height: 1; }
+.wheel .wtools { position: absolute; top: -8px; left: -6px; right: -6px; display: flex; justify-content: space-between; z-index: 3; pointer-events: none; }
+.wheel .wtools button { pointer-events: auto; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: #262B36; color: #ECEEF3; cursor: pointer; font-size: 13px; line-height: 1; }
+.wheel .wtools .wdel:hover { background: #E5484D; border-color: #E5484D; }
 .wheel.add { justify-content: center; height: 100px; }
 .wheel.add button { width: 72px; height: 72px; border-radius: 50%; border: 2px dashed #3A4150; background: transparent; color: #8B93A5; font-size: 26px; cursor: pointer; }
 .wheel.add button:hover { border-color: var(--accent); color: var(--accent); }
@@ -794,20 +796,41 @@ function renderScreen() {
   if (isFreeGrid()) return renderFreeGrid();
   $(".screen").classList.remove("free");
   $("#slots").style.gridTemplateColumns = ""; $("#slots").style.gridTemplateRows = "";
-  if (ui.page > 4) ui.page = 1;
+  // 2.8.2: web modunda (cihazsız) "Cihazla aynı" düzene 4 ekstra sayfaya kadar eklenebilir (WEB:P5..P8 tuşları)
+  const extra = S.app_mode === "web" ? Math.max(0, Math.min(4, S.web_extra_pages || 0)) : 0, last = 4 + extra;
+  if (ui.page > last) ui.page = 1;
   const tabs = $("#screen-tabs"); tabs.innerHTML = "";
-  [1, 2, 3, 4].forEach(n => {
+  for (let n = 5; n <= last; n++) {
+    const b = document.createElement("button"); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", n === ui.page);
+    const custom = S.page_names && S.page_names["w" + n];
+    b.textContent = custom || L("Sayfa {0}").replace("{0}", n); if (custom) b.dataset.noI18n = "";
+    b.onclick = () => { ui.page = n; renderScreen(); };
+    if (ui.mode === "edit") {
+      b.title = L("Çift tıkla: yeniden adlandır · Sağ tık: sayfayı kaldır");
+      b.ondblclick = async () => { const v = await ask("Sayfa adı", b.textContent, { allowEmpty: true, maxlength: 20 }); if (v !== null) act("page_name", { page: "w" + n, name: v }, "Sayfa adı kaydedildi"); };
+      if (n === last) b.oncontextmenu = async e => { e.preventDefault(); if (await sure(L("Son sayfa kaldırılsın mı?"), L("Bu sayfadaki tuş atamaları silinmez; sayfayı tekrar eklersen geri gelir."), "Kaldır")) { ui.page = Math.min(ui.page, last - 1); act("settings", { key: "web_extra_pages", value: extra - 1 }, "Sayfa kaldırıldı"); } };
+    }
+    tabs.append(b);
+  }
+  if (S.app_mode === "web" && ui.mode === "edit" && extra < 4) {
+    const add = document.createElement("button"); add.textContent = "＋"; add.title = L("Sayfa ekle"); add.setAttribute("aria-label", L("Sayfa ekle"));
+    add.onclick = () => { ui.page = last + 1; act("settings", { key: "web_extra_pages", value: extra + 1 }, "Sayfa eklendi"); };
+    tabs.append(add);
+  }
+  [1, 2, 3, 4].reverse().forEach(n => {
     const b = document.createElement("button"); b.textContent = pageName(n); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", n === ui.page);
     if (S.page_names && S.page_names[n]) b.dataset.noI18n = "";   // 2.7.1: kullanıcının verdiği ad çevrilmez
     b.title = REMOTE ? "" : L("Adını değiştirmek için çift tıkla");   // 2.7.1: kullanıcı adlı sekmede çevirmen title'ı atlıyor
     b.onclick = () => { ui.page = n; renderScreen(); };
     if (!REMOTE) b.ondblclick = async () => { const name = await ask("Sayfa adı", pageName(n), { allowEmpty: true, maxlength: 20 }); if (name !== null) act("page_name", { page: String(n), name }, "Sayfa adı kaydedildi"); };
-    tabs.append(b);
+    tabs.prepend(b);
   });
   const slots = $("#slots"); slots.innerHTML = "";
-  (S.slots[String(ui.page)] || []).forEach((sig, i) => {
+  // ekstra sayfalar: ◀ + 6 tuş + ▶ (cihaz sayfasıyla aynı görünüm)
+  const pageSigs = ui.page > 4 ? [null, ...[1, 2, 3, 4, 5, 6].map(k => `WEB:P${ui.page}_B${k}`), null] : (S.slots[String(ui.page)] || []);
+  pageSigs.forEach((sig, i) => {
     if (!sig) {
-      const next = i === 7, target = ui.page + (next ? 1 : -1), usable = target >= 1 && target <= 4;
+      const next = i === 7, target = ui.page + (next ? 1 : -1), usable = target >= 1 && target <= last;
       const nav = document.createElement("button"); nav.className = "slot nav" + (usable ? " active" : "");
       nav.textContent = next ? "▶" : "◀"; nav.title = usable ? (next ? "Sonraki sayfa" : "Önceki sayfa") : "Sayfa değiştirme tuşu";
       if (usable) nav.onclick = () => { ui.page = target; renderScreen(); };
@@ -864,14 +887,16 @@ function renderWheels() {
   const editable = ui.mode === "edit";   // 2.7.3: telefonda da Düzenle modunda tekerlek eklenir
   list.forEach((w, idx) => {
     const d = document.createElement("div"); d.className = "wheel";
-    d.innerHTML = `<button class="knob" aria-label="${esc(wheelLabel(w.target))}"><span class="knob-face"></span></button><div class="knob-label" title="${esc(wheelLabel(w.target))}" data-no-i18n>${esc(wheelLabel(w.target))}</div>${editable ? `<button class="wedit" title="Düzenle">⋯</button>` : ""}`;
+    d.innerHTML = `<button class="knob" aria-label="${esc(wheelLabel(w.target))}"><span class="knob-face"></span></button><div class="knob-label" title="${esc(wheelLabel(w.target))}" data-no-i18n>${esc(wheelLabel(w.target))}</div>${editable ? `<div class="wtools"><button class="wedit" title="Hedefi değiştir" aria-label="Hedefi değiştir">✎</button><button class="wdel" title="Tekerleği kaldır" aria-label="Tekerleği kaldır">✕</button></div>` : ""}`;
     const k = d.querySelector(".knob");
     makeKnob(k, d.querySelector(".knob-face"), n => api("volume", { steps: n, target: w.target }));
-    if (editable) d.querySelector(".wedit").onclick = async () => {
-      const choice = await dialog({ title: wheelLabel(w.target), choices: [{ value: "change", label: L("Hedefi değiştir") }, { value: "remove", label: L("Tekerleği kaldır") }], value: "change", ok: "Tamam" });
-      if (choice === "change") { const t = await chooseWheelTarget(w.target); if (t) { const n = list.slice(); n[idx] = { ...w, target: t }; saveWheels(n, "Tekerlek güncellendi"); } }
-      if (choice === "remove") { saveWheels(list.filter((_, i) => i !== idx), "Tekerlek kaldırıldı"); }
-    };
+    // 2.8.2: "⋯ > seçim listesi" yerine görünür iki düğme: ✎ hedefi değiştir, ✕ kaldır (onaylı); sağ tık da kaldırır
+    const remove = async () => { if (await sure(L("Bu tekerlek kaldırılsın mı?"), wheelLabel(w.target), "Kaldır")) saveWheels(list.filter((_, i) => i !== idx), "Tekerlek kaldırıldı"); };
+    if (editable) {
+      d.querySelector(".wedit").onclick = async () => { const t = await chooseWheelTarget(w.target); if (t) { const n = list.slice(); n[idx] = { ...w, target: t }; saveWheels(n, "Tekerlek güncellendi"); } };
+      d.querySelector(".wdel").onclick = remove;
+      d.oncontextmenu = e => { e.preventDefault(); remove(); };
+    }
     box.append(d);
   });
   if (editable && list.length < 6) {
@@ -1306,7 +1331,7 @@ async function renderParental() {
     <div class="set-group"><h3>Ayarlar</h3>
       <div class="set-row"><div>Ebeveyn kontrolü açık<div class="desc">Kapalıyken süre sayılmaz, kilit uygulanmaz.</div></div><button class="switch" role="switch" id="pc-enabled" aria-checked="${!!s.enabled}"></button></div>
       <div class="set-row"><div>Günlük süre (dakika)<div class="desc">0 = sınırsız. Sadece bilgisayar başında biri varken sayılır.</div></div><input class="inp" type="number" id="pc-daily" min="0" max="1440" step="15" value="${s.daily_min}" style="width:110px"></div>
-      <div class="set-row"><div>Kullanım saatleri<div class="desc">Bu saatlerin dışında bilgisayar kilitlidir.</div></div><div class="row"><input class="inp" type="time" id="pc-start" value="${esc(s.start)}"><span>–</span><input class="inp" type="time" id="pc-end" value="${esc(s.end)}"></div></div>
+      <div class="set-row"><div>Kullanım saatleri<div class="desc">Bu saatlerin dışında bilgisayar kilitlidir. Başlangıç ve bitiş aynıysa saat sınırı yoktur.</div></div><div class="row"><input class="inp" type="time" id="pc-start" value="${esc(s.start)}"><span>–</span><input class="inp" type="time" id="pc-end" value="${esc(s.end)}"></div></div>
       <div class="set-row"><div>Uyarı (dakika kala)<div class="desc">Süre bitmeden önce işini kaydetmesi için bildirim.</div></div><input class="inp" type="number" id="pc-warn" min="1" max="30" value="${s.warn_min}" style="width:90px"></div>
       <div class="row" style="justify-content:flex-end"><button class="btn primary" id="pc-save">Kaydet</button></div>
     </div>
@@ -1319,6 +1344,13 @@ async function renderParental() {
   q("#pc-enabled").onclick = e => e.currentTarget.setAttribute("aria-checked", e.currentTarget.getAttribute("aria-checked") !== "true");
   q("#pc-save").onclick = async () => {
     const values = { enabled: q("#pc-enabled").getAttribute("aria-checked") === "true", daily_min: Number(q("#pc-daily").value), start: q("#pc-start").value, end: q("#pc-end").value, warn_min: Number(q("#pc-warn").value) };
+    // 2.8.2: kontrol açılırken hangi kuralların uygulanacağı açıkça gösterilir
+    if (values.enabled && !s.enabled) {
+      const hours = values.start === values.end ? L("Saat sınırı yok") : L("Kullanım saatleri: {0}–{1}").replace("{0}", values.start).replace("{1}", values.end);
+      const daily = values.daily_min ? L("Günlük süre: {0} dk").replace("{0}", values.daily_min) : L("Günlük süre sınırı yok");
+      const text = [daily, hours, L("Uyarı: {0} dk kala").replace("{0}", values.warn_min), L("Süre bitince ekran kilitlenir ve açık programlar kapanır.")].join("\n");
+      if (!(await dialog({ title: L("Ebeveyn kontrolü açılsın mı?"), text, ok: L("Aç") }))) return;
+    }
     const r = await api("parental", { op: "settings", values }).catch(e => toast(e.message, true));
     if (r) { toast(L("Kaydedildi")); renderParental(); }
   };

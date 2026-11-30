@@ -25,7 +25,7 @@ from .engine import save_config
 
 ADMIN_MINUTES = 30
 IDLE_LIMIT = 120          # sn: bundan uzun boşta kalınırsa süre sayılmaz
-DEFAULTS = {"enabled": False, "pw": "", "recovery": "", "daily_min": 120, "start": "07:00", "end": "22:00",
+DEFAULTS = {"enabled": False, "pw": "", "recovery": "", "daily_min": 120, "start": "00:00", "end": "00:00",
             "warn_min": 5, "usage": {}, "extra": {}}
 # Deneme modu yalnızca kaynaktan çalışırken (kurulu exe'de ortam değişkeniyle kapatılamaz)
 DRY_RUN = os.environ.get("NEXSTUDIO_PARENTAL_DRYRUN") == "1" and not getattr(sys, "frozen", False)
@@ -35,6 +35,7 @@ _admin_until = 0.0        # time.monotonic() tabanlı: Windows saatini geri alma
 _lock = threading.RLock()
 _fails = []               # yanlış şifre zamanları (monotonic)
 _tamper = False           # saat oynandı: ebeveyn açana kadar kilit
+_open_until = 0.0         # 2.8.2: ebeveynin verdiği "X dk aç" (saat dışı kilit dahil), monotonic
 
 
 def cfg():
@@ -42,6 +43,11 @@ def cfg():
         p = state.APP_CONFIG.setdefault("parental", {})
         for k, v in DEFAULTS.items():
             p.setdefault(k, v if not isinstance(v, dict) else {})
+        # 2.8.2: 2.8.0/2.8.1 kullanıcı ayarlamadan 07:00–22:00 yazıyordu (gece "kendi kendine" kilit) -> bir kez saat sınırı kaldırılır
+        if not p.get("hours_v2"):
+            if p.get("start") == "07:00" and p.get("end") == "22:00":
+                p["start"], p["end"] = "00:00", "00:00"
+            p["hours_v2"] = True
         return p
 
 
@@ -230,6 +236,8 @@ def grant_extra(minutes):
     minutes = _int(minutes)
     if not 1 <= minutes <= 600:
         raise ValueError("Ek süre 1–600 dakika olmalı")
+    global _open_until
+    reason = status()["reason"]
     with CONFIG_LOCK:
         extra = cfg().setdefault("extra", {})
         day = _today()
@@ -237,6 +245,9 @@ def grant_extra(minutes):
         for d in sorted(extra)[:-30]:
             extra.pop(d, None)
         _save()
+    if reason == "hours":   # saat dışındayken ek süre = o kadar dakika açık kalma
+        with _lock:
+            _open_until = max(_open_until, time.monotonic()) + minutes * 60
 
 
 def status(now=None):
@@ -259,7 +270,7 @@ def status(now=None):
     if p.get("enabled") and is_setup():
         if _tamper:
             reason = "clock"
-        elif not in_hours:
+        elif not in_hours and time.monotonic() >= _open_until:
             reason = "hours"
         elif left is not None and left <= 0:
             reason = "limit"

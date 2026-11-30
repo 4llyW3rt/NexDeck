@@ -172,6 +172,12 @@ NEXSTUDIO_ZERO_WIDTH_WATERMARK = "​‌​‌‍​​‌‌‍‌​‌​‍�
 # =========================================================
 NEXSTUDIO_CHANGELOG = {
     "tr": [
+        ("2.8.2", "30.11.2026", [
+            "Ebeveyn kontrolü: varsayılan olarak saat sınırı yok (eskiden ayarlanmadan 07:00–22:00 geçerliydi ve gece kendiliğinden kilitliyordu); açarken geçerli kurallar özetlenir.",
+            "Kilit ekranında 'Ebeveynden ek süre iste' saat dışındayken de çıkar; ebeveyn şifreyle ya da Telegram'dan 'X dk aç' verebilir. Telegram kurulu değilse ekranda yazar.",
+            "Ekstra tekerlekler: her tekerleğin üstünde ✎ (hedefi değiştir) ve ✕ (kaldır) düğmeleri; sağ tık da kaldırır.",
+            "Web modunda 'Cihazla aynı' düzene 4 ekstra sayfa eklenebilir (sekmelerin sonundaki ＋).",
+        ]),
         ("2.8.1", "27.11.2026", [
             "Ebeveyn kontrolü + Telegram: kilit ekranındaki 'Ebeveynden ek süre iste' düğmesi ebeveyne düğmeli mesaj gönderir (+15/+30/+60/Reddet); ev dışından tek dokunuşla onay.",
             "Telegram komutları: /durum ve /ekle 30. Her akşam belirlenen saatte günlük kullanım raporu.",
@@ -308,6 +314,12 @@ NEXSTUDIO_CHANGELOG = {
         ]),
     ],
     "en": [
+        ("2.8.2", "2026-11-30", [
+            "Parental control: no time-of-day limit by default (before, 07:00–22:00 applied without being set and locked the PC at night); the active rules are summarized when turning it on.",
+            "The lock screen's 'Ask parent for extra time' also appears outside allowed hours; the parent can open it for X minutes with the password or via Telegram. If Telegram isn't set up, the screen says so.",
+            "Extra wheels: ✎ (change target) and ✕ (remove) buttons on each wheel; right-click removes too.",
+            "In web mode the 'Same as device' layout can have up to 4 extra pages (the ＋ after the tabs).",
+        ]),
         ("2.8.1", "2026-11-27", [
             "Parental control + Telegram: the 'Ask parent for extra time' button on the lock screen sends the parent a message with buttons (+15/+30/+60/Deny); approve from anywhere with one tap.",
             "Telegram commands: /durum (status) and /ekle 30 (add minutes). A daily usage report every evening at the chosen time.",
@@ -438,7 +450,7 @@ import traceback
 import shutil
 from PyQt5.QtCore import QObject
 
-APP_VERSION = "2.8.1"
+APP_VERSION = "2.8.2"
 ERROR_LOG_FILE = os.path.join(LOGS_DIR, "error.log")
 CONFIG_BACKUP_FILE = CONFIG_FILE + ".bak"
 WEB_HISTORY_LIMIT = 100

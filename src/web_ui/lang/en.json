@@ -646,7 +646,24 @@
     "Günlük rapor saati": "Daily report time",
     "Deneme mesajı gönderildi": "Test message sent",
     "Etkin": "On",
-    "{0} dk": "{0} min"
+    "{0} dk": "{0} min",
+    "Bu tekerlek kaldırılsın mı?": "Remove this wheel?",
+    "Ek süre için ebeveynin şifresini girmesi gerekiyor (Telegram kurulu değil).": "A parent needs to enter the password for extra time (Telegram is not set up).",
+    "Saat sınırı yok": "No time-of-day limit",
+    "Kullanım saatleri: {0}–{1}": "Allowed hours: {0}–{1}",
+    "Günlük süre: {0} dk": "Daily time: {0} min",
+    "Günlük süre sınırı yok": "No daily time limit",
+    "Uyarı: {0} dk kala": "Warning: {0} min before",
+    "Süre bitince ekran kilitlenir ve açık programlar kapanır.": "When time is up the screen locks and open programs are closed.",
+    "Ebeveyn kontrolü açılsın mı?": "Turn on parental control?",
+    "Çift tıkla: yeniden adlandır · Sağ tık: sayfayı kaldır": "Double-click: rename · Right-click: remove page",
+    "Son sayfa kaldırılsın mı?": "Remove the last page?",
+    "Bu sayfadaki tuş atamaları silinmez; sayfayı tekrar eklersen geri gelir.": "Key assignments on this page are kept; they come back if you add the page again.",
+    "Sayfa ekle": "Add page",
+    "Sayfa eklendi": "Page added",
+    "Sayfa kaldırıldı": "Page removed",
+    "Ekstra sayfa sayısı 0–4 olmalı": "Extra pages must be 0–4",
+    "Bu saatlerin dışında bilgisayar kilitlidir. Başlangıç ve bitiş aynıysa saat sınırı yoktur.": "Outside these hours the computer is locked. If start and end are the same, there is no time-of-day limit."
   },
   "core": {}
 }

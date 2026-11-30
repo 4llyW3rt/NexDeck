@@ -339,6 +339,7 @@ class AppApi:
             "web_layout": cfg.get("web_layout", "device"),
             "web_grid": cfg.get("web_grid") or {"cols": 4, "rows": 3, "pages": 2},
             "extra_wheels": cfg.get("extra_wheels") or [],
+            "web_extra_pages": int(cfg.get("web_extra_pages", 0) or 0),   # 2.8.2: "Cihazla aynı" düzende 4 sayfadan sonrası
             "first_run": bool(state.FIRST_RUN) and not cfg.get("welcome_done"),
             "languages": [{"code": c, "name": p["name"]} for c, p in load_language_packs().items()],
             "web_running": bool(win and win.mobile_thread and win.mobile_thread.is_running),
@@ -738,7 +739,7 @@ class AppApi:
     def post_settings(cls, body, remote):
         key, value = body.get("key"), body.get("value")
         # 2.7.3: telefon yalnızca web modu tuş düzenini ve ekstra tekerlekleri değiştirebilir; diğer ayarlar bilgisayardan
-        if remote and key not in ("web_layout", "web_grid", "extra_wheels"):
+        if remote and key not in ("web_layout", "web_grid", "extra_wheels", "web_extra_pages"):
             raise PermissionError("Bu işlem sadece bilgisayardan yapılabilir.")
         if key in ("start_with_win", "run_in_bg") and value is False:
             from . import parental
@@ -746,7 +747,7 @@ class AppApi:
                 parental.require_admin()   # 2.8.0: çocuk korumayı bu yolla kapatamasın
         win = state.MAIN_WINDOW
         if key not in ("start_with_win", "run_in_bg", "auto_connect", "key_send_mode", "language", "app_mode", "welcome_done", "dev_mode", "web_access_mode", "web_known_only", "update_check",
-                       "web_layout", "web_grid", "extra_wheels", "parental_ui"):
+                       "web_layout", "web_grid", "extra_wheels", "parental_ui", "web_extra_pages"):
             raise ValueError("Bilinmeyen ayar")
         # 2.7.1: tür kontrolleri (ör. "false" metni açık sayılıyordu)
         if key in ("start_with_win", "run_in_bg", "auto_connect", "welcome_done", "dev_mode", "web_known_only",
@@ -759,6 +760,9 @@ class AppApi:
         if key == "app_mode":
             call_on_ui_sync(lambda: win.set_app_mode(value))
             return {"ok": True}
+        if key == "web_extra_pages":
+            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 4:
+                raise ValueError("Ekstra sayfa sayısı 0–4 olmalı")
         if key == "web_layout" and value not in ("device", "grid"):
             raise ValueError("Bilinmeyen düzen")
         if key == "web_grid":

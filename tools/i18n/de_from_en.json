@@ -660,5 +660,22 @@
  "Daily report time": "Uhrzeit für Tagesbericht",
  "Test message sent": "Testnachricht gesendet",
  "On": "Aktiv",
- "{0} min": "{0} Min."
+ "{0} min": "{0} Min.",
+ "Remove this wheel?": "Dieses Rad entfernen?",
+ "A parent needs to enter the password for extra time (Telegram is not set up).": "Für Extrazeit muss ein Elternteil das Passwort eingeben (Telegram ist nicht eingerichtet).",
+ "No time-of-day limit": "Keine Uhrzeitbeschränkung",
+ "Allowed hours: {0}–{1}": "Erlaubte Zeiten: {0}–{1}",
+ "Daily time: {0} min": "Tageszeit: {0} Min.",
+ "No daily time limit": "Keine tägliche Zeitbegrenzung",
+ "Warning: {0} min before": "Warnung: {0} Min. vorher",
+ "When time is up the screen locks and open programs are closed.": "Wenn die Zeit abgelaufen ist, wird der Bildschirm gesperrt und offene Programme werden geschlossen.",
+ "Turn on parental control?": "Kindersicherung einschalten?",
+ "Double-click: rename · Right-click: remove page": "Doppelklick: umbenennen · Rechtsklick: Seite entfernen",
+ "Remove the last page?": "Letzte Seite entfernen?",
+ "Key assignments on this page are kept; they come back if you add the page again.": "Die Tastenbelegungen dieser Seite bleiben erhalten und kehren zurück, wenn du die Seite wieder hinzufügst.",
+ "Add page": "Seite hinzufügen",
+ "Page added": "Seite hinzugefügt",
+ "Page removed": "Seite entfernt",
+ "Extra pages must be 0–4": "Zusätzliche Seiten: 0–4",
+ "Outside these hours the computer is locked. If start and end are the same, there is no time-of-day limit.": "Außerhalb dieser Zeiten ist der Computer gesperrt. Sind Beginn und Ende gleich, gibt es keine Uhrzeitbeschränkung."
 }

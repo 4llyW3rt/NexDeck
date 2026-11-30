@@ -662,7 +662,11 @@ def run_suite():
                     "reason": "hours", "used_min": 10, "start": "07:00", "end": "22:00", "dry_run": True
                 }
                 win.update_texts(st_hours)
-                assert win.btn_request.isHidden(), "btn_request should be hidden when reason=hours"
+                # 2.8.2: saat dışında da ek süre istenebilir
+                assert not win.btn_request.isHidden(), "btn_request should be visible when reason=hours"
+                st_clock = dict(st_hours, reason="clock")
+                win.update_texts(st_clock)
+                assert win.btn_request.isHidden(), "btn_request should be hidden when reason=clock"
             finally:
                 win.close()
                 win.deleteLater()

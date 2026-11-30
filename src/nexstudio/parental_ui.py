@@ -223,15 +223,19 @@ class LockWindow(QWidget):
         self.title.setText(ui_tr(title))
         self.text.setText(ui_tr(text, st.get("start") or "", st.get("end") or ""))
         self.info.setText(ui_tr("Bugün kullanılan: {0} dk", st["used_min"]) + ("   ·   " + ui_tr("DENEME MODU") if st.get("dry_run") else ""))
-        # saat dışında / saat oynanınca ek süre verilmez, sadece yönetici oturumu
-        self.minutes.setVisible(st["reason"] == "limit")
-        self.btn_extra.setVisible(st["reason"] == "limit")
+        # 2.8.2: süre dolunca da saat dışındayken de ek süre verilir/istenir; saat oynanınca yalnızca yönetici oturumu
+        can_extra = st["reason"] in ("limit", "hours")
+        self.minutes.setVisible(can_extra)
+        self.btn_extra.setVisible(can_extra)
         from . import telegram
-        can_request = st["reason"] == "limit" and telegram.paired()
+        can_request = can_extra and telegram.paired()
         req = telegram.request_state()
         self.btn_request.setVisible(can_request)
         self.btn_request.setEnabled(req["state"] != "pending")
-        self.req_info.setVisible(can_request)
+        self.req_info.setVisible(can_extra)
+        if can_extra and not telegram.paired():
+            self.req_info.setText(ui_tr("Ek süre için ebeveynin şifresini girmesi gerekiyor (Telegram kurulu değil)."))
+            return
         err, until = getattr(self.guard, "req_error", ("", 0))
         self.req_info.setText(err if err and time.monotonic() < until else
                               {"pending": ui_tr("İstek gönderildi, ebeveynin cevabı bekleniyor…"),
