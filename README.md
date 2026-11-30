@@ -62,6 +62,26 @@ NexStudio.spec, build.bat  Exe derleme
 ## Kurulum (kullanıcılar)
 
 [Releases](../../releases) sayfasından `NexStudio_Setup_x.y.z.exe` dosyasını indirip kurun. Windows 10/11 gerekir; yeni arayüz Windows'un WebView2 bileşenini kullanır (Windows 11'de hazır gelir, yoksa uygulama klasik görünümle açılır).
+Kurulum yönetici izni istemez; sonraki sürümleri uygulama kendisi bulur ve tek tıkla kurar.
+
+### "Windows bilgisayarınızı korudu" uyarısı
+
+Kurulumda mavi bir **Microsoft Defender SmartScreen** penceresi çıkabilir. Bu bir virüs tespiti değildir:
+
+- NexStudio bağımsız, açık kaynak bir projedir ve kurulum dosyası henüz ücretli bir **kod imzalama sertifikasıyla imzalanmamıştır**.
+  SmartScreen, yayıncısını tanımadığı ve az indirilmiş yeni dosyalarda bu uyarıyı gösterir.
+- Devam etmek için **Ek bilgi → Yine de çalıştır**'a basın.
+- Dosyanın değiştirilmediğini doğrulamak için her sürüm notunda verilen **SHA-256** değerini kontrol edebilirsiniz:
+
+  ```powershell
+  Get-FileHash .\NexStudio_Setup_x.y.z.exe -Algorithm SHA256
+  ```
+
+  Çıkan değer, [Releases](../../releases) sayfasındaki değerle aynı olmalı. Uygulamanın kendi otomatik güncellemesi bu kontrolü her seferinde kendisi yapar.
+- Kaynak kodun tamamı bu depodadır; isteyen [Geliştirme](#geliştirme) adımlarıyla kendisi derleyebilir.
+
+> **English:** A blue *"Windows protected your PC"* (SmartScreen) prompt may appear because the installer is not code-signed yet and is a new download.
+> It is not a virus detection. Click **More info → Run anyway** and verify the file with the SHA-256 shown in the release notes.
 
 ## Geliştirme
 
@@ -120,6 +140,24 @@ Pull Request ile gönderirsen bir sonraki sürümle herkese gelir.
 NexDeck'in fikri, donanım tasarımı, devresi, kasası ve testleri Ali Mert Taşcı'ya aittir. Yazılım tarafında (NexStudio ve firmware) **yapay zekâ destekli geliştirme araçlarından** yararlanıldı: ChatGPT ve Claude (Anthropic) kod yazımında, hata ayıklamada, arayüz tasarımında ve dokümantasyonda kullanıldı.
 
 Yapay zekâ ile üretilen her değişiklik gerçek cihaz üzerinde denendi. Hangi sorunun neden çıktığı ve nasıl çözüldüğü [CHANGELOG.md](CHANGELOG.md) dosyasında açıkça yazıyor. Kodda gözünüze çarpan bir hata ya da daha iyi bir yöntem olursa Issue açmanız çok değerli.
+
+## Yayınlar ve etkinlikler
+
+### Akademik yayın
+- **Ali Mert Taşcı, Muhammed İşci**, *"Kullanıcı Tanımlı Arayüzlere Sahip, Modüler Kontrol Paneli: NexDeck"*
+  (*"NexDeck: A Modular Control Panel with User-Defined Interfaces"*), **25. Uluslararası İstanbul Bilimsel Araştırmalar Kongresi**
+  (*25th International Istanbul Scientific Research Congress on Life, Engineering, Architecture, and Mathematical Sciences*),
+  23–25 Mayıs 2026, İstanbul — sözlü sunum (24 Mayıs 2026).
+  - Özet bildiri olarak yayımlandı: *Proceedings Book*, BZT Turan Yayınevi, 2 Haziran 2026, ss. 124–125 (PDF s. 298–299)
+  - E-ISBN: `978-9952-610-58-1` · Kitap DOI: [10.30546/19023.978-9952-610-58-1.2026.100.1118](https://doi.org/10.30546/19023.978-9952-610-58-1.2026.100.1118)
+  - Kurum: Kayseri Üniversitesi, Teknik Bilimler MYO, Makine ve Metal Teknolojileri Bölümü, Mekatronik · Danışman: Dr. Öğr. Üyesi Muhammed İşci
+
+### Proje pazarları
+- **Anadolu Üniversiteler Birliği 5. Ar-Ge Proje Pazarı** — *"NexDeck: Mekatronik Tabanlı, Özelleştirilebilir ve Ekonomik Makro Denetleyici Prototipi"* başvurusu.
+- **Kayseri Üniversitesi Startup MYO 2026** — proje posteri.
+
+> **English:** Presented orally at the *25th International Istanbul Scientific Research Congress* (May 23–25, 2026) and published
+> as an abstract in its Proceedings Book (pp. 124–125, E-ISBN 978-9952-610-58-1, book DOI above).
 
 ## Katkı
 
